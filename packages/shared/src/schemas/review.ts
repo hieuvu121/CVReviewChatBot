@@ -19,25 +19,35 @@ function trimmedArray<T extends z.ZodType>(item: T, min: number, max: number) {
 
 const text = (maxChars: number) => z.string().trim().min(1).max(maxChars);
 
+const { review: limits } = LIMITS;
+
 export const reviewPointSchema = z.object({
-  title: text(60),
-  detail: text(200),
+  title: text(limits.pointTitleMaxChars),
+  detail: text(limits.pointDetailMaxChars),
 });
 
 export const rewrittenBulletSchema = z.object({
   /** Exactly as in the CV; checked against the CV text by the review validator. */
-  original: text(300),
-  improved: text(300),
-  reason: text(200),
+  original: text(limits.bulletTextMaxChars),
+  improved: text(limits.bulletTextMaxChars),
+  reason: text(limits.bulletReasonMaxChars),
 });
 
 export const reviewSchema = z.object({
-  verdict: text(400),
-  strengths: trimmedArray(reviewPointSchema, 3, 3),
-  fixes: trimmedArray(reviewPointSchema, 3, 3),
-  rewrittenBullets: trimmedArray(rewrittenBulletSchema, 2, 3),
+  verdict: text(limits.verdictMaxChars),
+  strengths: trimmedArray(reviewPointSchema, limits.pointsCount, limits.pointsCount),
+  fixes: trimmedArray(reviewPointSchema, limits.pointsCount, limits.pointsCount),
+  rewrittenBullets: trimmedArray(
+    rewrittenBulletSchema,
+    limits.bulletsMinCount,
+    limits.bulletsMaxCount,
+  ),
   /** Optional and secondary: invalid suggestions are dropped instead of failing the review. */
-  suggestedQuestions: trimmedArray(text(80), 1, 3)
+  suggestedQuestions: trimmedArray(
+    text(limits.suggestedQuestionMaxChars),
+    1,
+    limits.suggestedQuestionsMaxCount,
+  )
     .optional()
     .catch(() => undefined),
 });
