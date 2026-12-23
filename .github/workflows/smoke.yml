@@ -1,0 +1,22 @@
+name: Post-deploy smoke check
+
+# Vercel reports each deployment to GitHub; check production once it is live.
+# Preview deployments sit behind Vercel's login (Deployment Protection), so they are skipped.
+on: deployment_status
+
+jobs:
+  health:
+    name: GET /api/health
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Call the health endpoint
+        env:
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+        run: |
+          body=$(curl --fail --silent --show-error --retry 3 --retry-delay 5 "$DEPLOYMENT_URL/api/health")
+          echo "Response: $body"
+          test "$body" = '{"status":"ok"}'
