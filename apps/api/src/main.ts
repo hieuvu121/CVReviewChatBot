@@ -13,4 +13,9 @@ async function bootstrap(): Promise<void> {
   await app.listen(process.env.PORT ?? DEFAULT_PORT);
 }
 
-await bootstrap();
+// Not awaited at the top level: Vercel loads this module and takes over `listen()`,
+// so a top-level await would keep the module from ever finishing loading.
+bootstrap().catch((error: unknown) => {
+  console.error('API failed to start', error);
+  process.exit(1);
+});
