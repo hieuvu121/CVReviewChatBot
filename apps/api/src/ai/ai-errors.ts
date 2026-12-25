@@ -44,6 +44,12 @@ export class ProviderError extends AIError {
 /** The entry cannot work until the config changes: 404, retired model, 401/403. Never retried. */
 export class ProviderConfigError extends AIError {}
 
+/**
+ * The caller cancelled the call: the user left, or the whole-request deadline passed.
+ * Not a provider failure, so it is never retried and never falls back.
+ */
+export class AbortedError extends AIError {}
+
 /** Every entry in the chain failed. The services turn it into the `ai_unavailable` error. */
 export class AIUnavailableError extends AIError {
   readonly reason: AiUnavailableReason;
