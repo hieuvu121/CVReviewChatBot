@@ -1,6 +1,7 @@
 import type { AIProvider, AIRequest, AIResult, AIStreamChunk } from '../ai-provider.js';
 import { AbortedError, AIError, ProviderError, TimeoutError } from '../ai-errors.js';
 import { parseCompletion } from './completion-response.js';
+import { readErrorBody, toHttpError } from './http-error.js';
 import { parseRateLimitHeaders } from './rate-limit-headers.js';
 
 /** Per-attempt limit for a reply that is not streamed (the review), F4 4.1. */
@@ -42,14 +43,12 @@ export class OpenAICompatibleProvider implements AIProvider {
 
     try {
       const response = await this.post(request, signal);
+      const now = this.config.now?.() ?? new Date();
       if (!response.ok) {
-        // Full status mapping (429, 401/403/404, other 400s, 5xx) comes in step 3.2b.
-        throw new ProviderError(`${this.source} answered HTTP ${response.status}`, {
-          retryable: response.status >= 500,
-        });
+        const bodyText = await readErrorBody(response);
+        throw toHttpError(response.status, response.headers, bodyText, this.source, now);
       }
       const completion = parseCompletion(await readJson(response, this.source), this.source);
-      const now = this.config.now?.() ?? new Date();
       return {
         text: completion.text,
         meta: {

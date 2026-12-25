@@ -30,7 +30,8 @@ function parseResetTime(value: string | null, now: Date): string | undefined {
     : new Date(now.getTime() + milliseconds).toISOString();
 }
 
-function parseDuration(value: string): number | undefined {
+/** A duration such as "14m24s", "2.1s" or "120ms", in milliseconds; undefined if unreadable. */
+export function parseDuration(value: string): number | undefined {
   const parts = [...value.matchAll(DURATION_PART)];
   const coversWholeValue = parts.map((part) => part[0]).join('') === value;
   if (parts.length === 0 || !coversWholeValue) {

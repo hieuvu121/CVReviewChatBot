@@ -119,13 +119,39 @@ describe('OpenAICompatibleProvider.generate', () => {
     });
   });
 
-  it('turns an HTTP error into a ProviderError for now (mapping comes in 3.2b)', async () => {
+  it('maps an HTTP error through toHttpError', async () => {
     const fetchFake = respondWith({ error: 'down' }, { status: 503 });
 
     await expect(buildProvider(fetchFake).generate(buildRequest())).rejects.toMatchObject({
       name: 'ProviderError',
       retryable: true,
     });
+  });
+
+  it('maps a 429 using the response headers', async () => {
+    const fetchFake = respondWith({}, { status: 429, headers: { 'retry-after': '3' } });
+
+    await expect(buildProvider(fetchFake).generate(buildRequest())).rejects.toMatchObject({
+      name: 'RateLimitError',
+      scope: 'minute',
+      retryAfter: 3,
+    });
+  });
+
+  it('reports a timeout while reading the error body as TimeoutError', async () => {
+    const neverEndingBody = (signal: AbortSignal | null | undefined) =>
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          signal?.addEventListener('abort', () => controller.error(new Error('aborted')));
+        },
+      });
+    const fetchFake = vi.fn<typeof fetch>((_url, init) =>
+      Promise.resolve(new Response(neverEndingBody(init?.signal), { status: 500 })),
+    );
+
+    await expect(
+      buildProvider(fetchFake, { generateTimeoutMs: 20 }).generate(buildRequest()),
+    ).rejects.toBeInstanceOf(TimeoutError);
   });
 
   it('wraps a network failure in a retryable ProviderError', async () => {
