@@ -2,6 +2,7 @@ import type { Usage } from '@cv-review/shared';
 import * as z from 'zod';
 
 import { ProviderError } from '../ai-errors.js';
+import { isCutOff, providerUsageSchema, toUsage } from './provider-usage.js';
 
 /**checking response type not content yet, throw error or pass if success */
 const choiceSchema = z.object({
@@ -13,13 +14,7 @@ const choiceSchema = z.object({
 const completionSchema = z.object({
   // tuple: 1st element must be choiceSchema (min 1 element)
   choices: z.tuple([choiceSchema], choiceSchema),
-  usage: z
-    .object({
-      prompt_tokens: z.number().int().nonnegative(),
-      completion_tokens: z.number().int().nonnegative(),
-      total_tokens: z.number().int().nonnegative(),
-    })
-    .nullish(),
+  usage: providerUsageSchema.nullish(),
 });
 
 export interface Completion {
@@ -29,8 +24,8 @@ export interface Completion {
 }
 
 /**
- * Checks the response envelope. A format change, an empty reply or a reply cut off at
- * `max_tokens` is a non-retryable ProviderError: the same call would fail the same way.
+ * Checks the response envelope. A format change, an empty reply or a reply cut off
+ * (`max_tokens` or a content filter) is a non-retryable ProviderError: the same call would fail the same way.
  * `source` ("provider:model") goes into the message for the logs.
  */
 export function parseCompletion(body: unknown, source: string): Completion {
@@ -44,8 +39,9 @@ export function parseCompletion(body: unknown, source: string): Completion {
   const { usage } = parsed.data;
   const [choice] = parsed.data.choices;
 
-  if (choice.finish_reason === 'length') {
-    throw new ProviderError(`${source} reply was cut off at max_tokens`, { retryable: false });
+  if (isCutOff(choice.finish_reason)) {
+    const cause = choice.finish_reason === 'length' ? 'at max_tokens' : 'by a content filter';
+    throw new ProviderError(`${source} reply was cut off ${cause}`, { retryable: false });
   }
   const text = choice.message.content ?? '';
   if (text.trim() === '') {
@@ -54,12 +50,6 @@ export function parseCompletion(body: unknown, source: string): Completion {
 
   return {
     text,
-    usage: usage
-      ? {
-          inputTokens: usage.prompt_tokens,
-          outputTokens: usage.completion_tokens,
-          totalTokens: usage.total_tokens,
-        }
-      : null,
+    usage: usage ? toUsage(usage) : null,
   };
 }

@@ -1,0 +1,8 @@
+data: {"choices":[{"delta":{"content":"Hello, friend","role":"assistant"},"index":0}],"created":1798182741,"model":"gemini-3.5-flash-lite","object":"chat.completion.chunk","usage":{"completion_tokens":3,"prompt_tokens":7,"total_tokens":10}}
+
+data: {"choices":[{"delta":{"content":"! Hi.","role":"assistant"},"index":0}],"created":1798182741,"model":"gemini-3.5-flash-lite","object":"chat.completion.chunk","usage":{"completion_tokens":6,"prompt_tokens":7,"total_tokens":13}}
+
+data: {"choices":[{"delta":{"extra_content":{"google":{"thought_signature":"<redacted>"}},"role":"assistant"},"finish_reason":"stop","index":0}],"created":1798182742,"model":"gemini-3.5-flash-lite","object":"chat.completion.chunk","usage":{"completion_tokens":6,"prompt_tokens":7,"total_tokens":13}}
+
+data: [DONE]
+

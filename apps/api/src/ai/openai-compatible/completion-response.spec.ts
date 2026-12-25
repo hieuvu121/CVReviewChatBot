@@ -53,4 +53,12 @@ describe('parseCompletion', () => {
     expect(() => parseCompletion(body, source)).toThrow(ProviderError);
     expect(() => parseCompletion(body, source)).toThrow(/cut off at max_tokens/);
   });
+
+  it('rejects a reply stopped by a content filter like a cut-off one', () => {
+    const body = completion({ message: { content: 'Part' }, finish_reason: 'content_filter' });
+
+    expect(() => parseCompletion(body, source)).toThrow(
+      expect.objectContaining({ name: 'ProviderError', retryable: false }),
+    );
+  });
 });
