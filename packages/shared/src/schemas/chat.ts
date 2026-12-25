@@ -22,7 +22,8 @@ export const chatRequestSchema = z.object({
 
 /** Events of the chat stream: `token`* then exactly one `done` or one `error`. */
 export const chatTokenEventSchema = z.object({ text: z.string() });
-export const chatDoneEventSchema = aiMetaSchema;
+/** `truncated: true` only when the reply was cut off (max tokens or a content filter). */
+export const chatDoneEventSchema = aiMetaSchema.extend({ truncated: z.literal(true).optional() });
 
 export const chatStreamEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('token'), data: chatTokenEventSchema }),

@@ -25,8 +25,12 @@ export interface AIResult {
   meta: AiMeta;
 }
 
-/** A chat stream yields text pieces, then exactly one `done` with the call's metadata. */
-export type AIStreamChunk = { type: 'token'; text: string } | { type: 'done'; meta: AiMeta };
+/**
+ * A chat stream yields text pieces, then exactly one `done` with the call's metadata.
+ * `truncated: true` marks a reply cut off by `max_tokens` or a content filter.
+ */
+export type AIStreamChunk =
+  { type: 'token'; text: string } | { type: 'done'; meta: AiMeta; truncated?: true };
 
 /**
  * What the review and chat services depend on. Implementations throw the typed
