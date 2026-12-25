@@ -1,0 +1,38 @@
+import type { AiMeta } from '@cv-review/shared';
+
+/** Injection token for the provider services use (in production: the fallback chain). */
+export const AI_PROVIDER = Symbol('AI_PROVIDER');
+
+export interface AIMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
+export interface AIRequest {
+  messages: AIMessage[];
+  /** Upper bound on the reply length, in tokens (F4 4.6). */
+  maxTokens: number;
+  /** Ask the provider for a JSON object (the review). Output is still validated with Zod. */
+  json?: boolean;
+  /** Aborts the call: timeouts, or the client went away. */
+  signal: AbortSignal;
+}
+
+export interface AIResult {
+  text: string;
+  meta: AiMeta;
+}
+
+/** A chat stream yields text pieces, then exactly one `done` with the call's metadata. */
+export type AIStreamChunk = { type: 'token'; text: string } | { type: 'done'; meta: AiMeta };
+
+/**
+ * What the review and chat services depend on. Implementations throw the typed
+ * errors from `ai-errors.ts`, so callers never see provider-specific failures.
+ */
+export interface AIProvider {
+  /** One complete reply (the review). */
+  generate(request: AIRequest): Promise<AIResult>;
+  /** A streamed reply (chat). */
+  stream(request: AIRequest): AsyncIterable<AIStreamChunk>;
+}
