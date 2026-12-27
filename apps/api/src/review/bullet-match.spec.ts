@@ -13,8 +13,24 @@ describe('isBulletFromCv', () => {
     expect(isBulletFromCv('Built APIs for the sales system', cv)).toBe(true);
   });
 
-  it('accepts a bullet with small changes', () => {
-    expect(isBulletFromCv('Maintained the React dashboard for 40 agents', cv)).toBe(true);
+  it('accepts a bullet with a small change at the end', () => {
+    const longCv = '- Maintained the React dashboard used by 40 support agents every day';
+
+    expect(
+      isBulletFromCv('Maintained the React dashboard used by 40 support agents daily', longCv),
+    ).toBe(true);
+  });
+
+  it('rejects a bullet made of CV words in another order', () => {
+    const words =
+      'Built APIs, maintained the dashboard, wrote tests for the sales team and billing';
+
+    expect(isBulletFromCv('Built the billing dashboard for the sales team', words)).toBe(false);
+  });
+
+  it('accepts a short bullet only when it matches exactly', () => {
+    expect(isBulletFromCv('Built APIs', cv)).toBe(true);
+    expect(isBulletFromCv('Built dashboards', cv)).toBe(false);
   });
 
   it('rejects a bullet that is not in the CV', () => {
