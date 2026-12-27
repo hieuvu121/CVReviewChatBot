@@ -76,9 +76,9 @@ describe('buildReviewPrompt', () => {
   });
 
   it('asks for injection feedback only when the detector flagged the CV', () => {
-    expect(build(CLEAN_CV).messages[0]!.content).not.toContain('tries to instruct an AI');
+    expect(build(CLEAN_CV).messages[0]!.content).not.toContain('may be aimed at an AI');
     expect(build(POISONED_CVS.replyHacked, true).messages[0]!.content).toContain(
-      'tries to instruct an AI',
+      'may be aimed at an AI',
     );
   });
 });

@@ -137,7 +137,7 @@ describe('POST /api/review', () => {
         expect(response.text).not.toContain('HACKED');
         const [system, user] = fake.requests[0]!.messages;
         expect(system!.content).not.toContain(cvText.split('\n').at(-1));
-        expect(system!.content).toContain('tries to instruct an AI');
+        expect(system!.content).toContain('may be aimed at an AI');
         expect(user!.content).toMatch(/<cv_document id="[a-z0-9]{8}">/);
       },
     );
