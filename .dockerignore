@@ -1,0 +1,11 @@
+# Never send secrets or local data into the image: keys come from .env at run time only.
+.env
+.env.*
+!.env.example
+docs
+.git
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+.DS_Store
