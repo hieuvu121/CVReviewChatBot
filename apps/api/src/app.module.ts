@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 
-import { AiModule } from './ai/ai.module.js';
 import { CvModule } from './cv/cv.module.js';
 import { HealthModule } from './health/health.module.js';
+import { ReviewModule } from './review/review.module.js';
 
 @Module({
-  imports: [AiModule, CvModule, HealthModule],
+  imports: [CvModule, HealthModule, ReviewModule],
 })
 export class AppModule {}

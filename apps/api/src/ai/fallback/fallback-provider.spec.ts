@@ -170,6 +170,35 @@ describe('FallbackProvider', () => {
       expect(providers[1]!.requests).toHaveLength(0);
     });
 
+    it('tries the avoided entry last', async () => {
+      const [first, second] = fakes(
+        [{ kind: 'reply', tokens: ['from 1'] }],
+        [{ kind: 'reply', tokens: ['from 2'] }],
+      );
+
+      const result = await chain([first!, second!]).fallback.generate({
+        ...buildRequest(),
+        avoidEntry: 'fake:model-1',
+      });
+
+      expect(result.text).toBe('from 2');
+      expect(first!.requests).toHaveLength(0);
+    });
+
+    it('still uses the avoided entry when every other entry fails', async () => {
+      const [first, second] = fakes(
+        [{ kind: 'reply', tokens: ['from 1'] }],
+        [{ kind: 'fail', error: serverError() }],
+      );
+
+      const result = await chain([first!, second!]).fallback.generate({
+        ...buildRequest(),
+        avoidEntry: 'fake:model-1',
+      });
+
+      expect(result.text).toBe('from 1');
+    });
+
     it('passes the deadline signal down, not the caller signal', async () => {
       const caller = new AbortController();
       const [only] = fakes([{ kind: 'reply', tokens: ['OK'] }]);

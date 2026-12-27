@@ -18,6 +18,11 @@ export interface AIRequest {
   json?: boolean;
   /** Aborts the call: timeouts, or the client went away. */
   signal: AbortSignal;
+  /**
+   * `provider:model` of a chain entry to try last, e.g. the one whose reply just failed
+   * validation. Only the fallback chain reads it; a single provider ignores it.
+   */
+  avoidEntry?: string;
 }
 
 export interface AIResult {

@@ -1,6 +1,7 @@
 import type { CvExtractResponse } from '@cv-review/shared';
 import { useState } from 'react';
 
+import { ReviewPanel } from './features/review/ReviewPanel';
 import { CvSummary } from './features/upload/CvSummary';
 import { UploadScreen } from './features/upload/UploadScreen';
 import { clearSession, cvSession } from './session/session-store';
@@ -32,6 +33,7 @@ export function App() {
         {cv ? (
           <>
             <CvSummary cv={cv} />
+            <ReviewPanel cvText={cv.cvText} />
             <button type="button" className="button button--quiet" onClick={startOver}>
               Start over
             </button>
