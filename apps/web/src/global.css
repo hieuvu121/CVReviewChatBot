@@ -209,3 +209,23 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
+.page__main {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: stretch;
+}
+
+.page__main > .button {
+  justify-self: start;
+}
+
+.cv-summary {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}
+
+.cv-summary__meta {
+  color: var(--ink-soft);
+}

@@ -1,0 +1,107 @@
+import type { ApiError, CvExtractResponse } from '@cv-review/shared';
+import { useEffect, useRef, useState } from 'react';
+
+import { ApiRequestError, UNEXPECTED_ERROR } from '../../api/api-error';
+import { Dropzone } from './Dropzone';
+import { checkFile, formatFileSize } from './file-checks';
+import { uploadCv } from './upload-cv';
+import './UploadScreen.css';
+
+type UploadState =
+  | { status: 'idle' }
+  | { status: 'uploading'; file: File; percent: number }
+  | { status: 'reading'; file: File }
+  | { status: 'error'; file: File; error: ApiError };
+
+interface UploadScreenProps {
+  onUploaded: (cv: CvExtractResponse) => void;
+}
+
+/** F1: choose a PDF, see it upload and get read, or see exactly what went wrong. */
+export function UploadScreen({ onUploaded }: UploadScreenProps) {
+  const [state, setState] = useState<UploadState>({ status: 'idle' });
+  const controller = useRef<AbortController | null>(null);
+
+  useEffect(() => () => controller.current?.abort(), []);
+
+  function start(file: File) {
+    const problem = checkFile(file);
+    if (problem) {
+      setState({ status: 'error', file, error: problem });
+      return;
+    }
+    controller.current?.abort();
+    const current = new AbortController();
+    controller.current = current;
+
+    uploadCv(
+      file,
+      (progress) =>
+        setState(
+          progress.stage === 'uploading'
+            ? { status: 'uploading', file, percent: progress.percent }
+            : { status: 'reading', file },
+        ),
+      current.signal,
+    )
+      .then(onUploaded)
+      .catch((error: unknown) => {
+        if (current.signal.aborted) return;
+        const apiError = error instanceof ApiRequestError ? error.apiError : UNEXPECTED_ERROR;
+        setState({ status: 'error', file, error: apiError });
+      });
+  }
+
+  const busy = state.status === 'uploading' || state.status === 'reading';
+
+  return (
+    <section className="card upload" aria-labelledby="upload-title">
+      <h2 id="upload-title" className="upload__title">
+        Upload your CV
+      </h2>
+      <Dropzone onFile={start} disabled={busy} />
+
+      {state.status !== 'idle' && (
+        <p className="upload__file">
+          <span className="upload__file-name">{state.file.name}</span>
+          <span className="upload__file-size">{formatFileSize(state.file.size)}</span>
+        </p>
+      )}
+
+      <div role="status" className="upload__progress">
+        {state.status === 'uploading' && (
+          <>
+            <span>Uploading… {state.percent}%</span>
+            <progress max={100} value={state.percent} aria-label="Upload progress" />
+          </>
+        )}
+        {state.status === 'reading' && (
+          <>
+            <span>Reading your CV…</span>
+            <progress aria-label="Reading your CV" />
+          </>
+        )}
+      </div>
+
+      {state.status === 'error' && (
+        <div role="alert" className="alert">
+          <p>{state.error.message}</p>
+          {state.error.retryable && (
+            <button
+              type="button"
+              className="button button--quiet"
+              onClick={() => start(state.file)}
+            >
+              Try again
+            </button>
+          )}
+        </div>
+      )}
+
+      <p className="notice">
+        Your CV stays in this browser tab only. It is deleted when you close the tab or press Start
+        over. It is never stored on our server.
+      </p>
+    </section>
+  );
+}
