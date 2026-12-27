@@ -16,6 +16,7 @@ export interface RetryPolicy {
 export const RETRY_POLICY: RetryPolicy = {
   maxRetries: 1,
   backoffMs: 1_000,
+  /** Random extra wait, so users who failed together do not retry together. */
   jitterMs: 1_000,
   maxRetryAfterWaitMs: 5_000,
   budgetMs: 10_000,
