@@ -11,6 +11,8 @@ export const ERROR_TYPES = {
   pdf_unreadable: { httpStatus: 422, retryable: false },
   pdf_no_text: { httpStatus: 422, retryable: false },
   cv_too_short: { httpStatus: 422, retryable: false },
+  /** The AI found instructions aimed at it inside the CV, so it did not review it. */
+  cv_unsafe: { httpStatus: 422, retryable: false },
   rate_limited: { httpStatus: 429, retryable: true },
   ai_unavailable: { httpStatus: 503, retryable: true },
   ai_invalid_output: { httpStatus: 502, retryable: true },

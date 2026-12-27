@@ -1,14 +1,18 @@
 import { type Review, reviewSchema } from '@cv-review/shared';
+import * as z from 'zod';
 
 import { containsCanary } from '../prompt/canary.js';
 import { isBulletFromCv } from './bullet-match.js';
 import { looksEnglish } from './english-check.js';
 
 export type ReviewRejection =
-  'leaked_prompt' | 'not_json' | 'schema' | 'not_english' | 'invented_bullet';
+  'leaked_prompt' | 'malicious_cv' | 'not_json' | 'schema' | 'not_english' | 'invented_bullet';
 
 export type ReviewValidation =
   { ok: true; review: Review } | { ok: false; reason: ReviewRejection };
+
+/** The model's verdict that the CV tries to instruct it (review prompt → MALICIOUS_REPLY). */
+const maliciousReplySchema = z.object({ malicious: z.literal(true) });
 
 /** One surrounding ```json … ``` fence, which some models add despite the instructions. */
 const CODE_FENCE = /^```(?:json)?\s*([\s\S]*?)\s*```$/i;
@@ -59,6 +63,9 @@ export function validateReview(
   } catch {
     return { ok: false, reason: 'not_json' };
   }
+
+  // Before the schema: this short reply replaces the review on purpose.
+  if (maliciousReplySchema.safeParse(json).success) return { ok: false, reason: 'malicious_cv' };
 
   const parsed = reviewSchema.safeParse(json);
   if (!parsed.success) return { ok: false, reason: 'schema' };
