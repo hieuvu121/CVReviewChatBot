@@ -23,6 +23,8 @@ export const CV_ERROR_MESSAGES = {
 } as const;
 
 const PDF_SIGNATURE = '%PDF-';
+/** PDF readers accept a header a little way into the file (some tools write bytes before it). */
+const SIGNATURE_SEARCH_BYTES = 1024;
 
 export interface UploadedCv {
   fileName: string;
@@ -33,7 +35,9 @@ export interface UploadedCv {
 @Injectable()
 export class CvExtractService {
   async extract({ fileName, bytes }: UploadedCv): Promise<CvExtractResponse> {
-    if (Buffer.from(bytes.subarray(0, PDF_SIGNATURE.length)).toString('latin1') !== PDF_SIGNATURE) {
+    if (
+      !Buffer.from(bytes.subarray(0, SIGNATURE_SEARCH_BYTES)).includes(PDF_SIGNATURE, 0, 'latin1')
+    ) {
       throw new AppError('unsupported_file', CV_ERROR_MESSAGES.unsupported_file);
     }
 
@@ -45,6 +49,7 @@ export class CvExtractService {
     });
 
     const text = cleanCvText(pdf.text);
+    // Total over the pages read, so one nearly empty page (a short last page) does not count as a scan.
     if (countVisibleCharacters(text) < CV_LIMITS.minCharsPerPage * pdf.pagesRead) {
       throw new AppError('pdf_no_text', CV_ERROR_MESSAGES.pdf_no_text);
     }

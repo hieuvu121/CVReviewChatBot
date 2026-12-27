@@ -52,6 +52,25 @@ describe('CvExtractService', () => {
     expect(result).toMatchObject({ pageCount: 12, truncated: true });
   });
 
+  it('reads a 2-page CV whose second page is nearly empty', async () => {
+    const result = await extract(buildPdf([SAMPLE_CV_LINES, ['References on request']]));
+
+    expect(result.pageCount).toBe(2);
+    expect(result.cvText).toContain('References on request');
+  });
+
+  it('accepts a PDF header that starts after a few other bytes', async () => {
+    const bytes = Buffer.concat([Buffer.alloc(100, 0x20), buildPdf([SAMPLE_CV_LINES])]);
+
+    expect((await extract(bytes)).pageCount).toBe(1);
+  });
+
+  it('rejects a file whose PDF header comes after the first 1024 bytes', async () => {
+    const bytes = Buffer.concat([Buffer.alloc(1024, 0x20), buildPdf([SAMPLE_CV_LINES])]);
+
+    expect(await errorType(bytes)).toBe('unsupported_file');
+  });
+
   it.each([
     ['unsupported_file', Buffer.from('Hello, this is a text file')],
     ['pdf_unreadable', buildPdf([SAMPLE_CV_LINES], { encrypted: true })],
