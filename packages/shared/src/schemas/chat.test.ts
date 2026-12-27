@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chatRequestSchema, chatStreamEventSchema } from './chat.js';
+import { chatDoneEventSchema, chatRequestSchema, chatStreamEventSchema } from './chat.js';
 import { buildReviewInput } from './review.fixture.js';
 
 function buildChatRequest() {
@@ -78,6 +78,14 @@ describe('chatStreamEventSchema', () => {
     for (const event of events) {
       expect(chatStreamEventSchema.safeParse(event).success).toBe(true);
     }
+  });
+
+  it('accepts a done event marked as cut off, and only with true', () => {
+    const meta = { provider: 'groq', model: 'm', usage: null, rateLimit: null };
+
+    expect(chatDoneEventSchema.safeParse({ ...meta, truncated: true }).success).toBe(true);
+    expect(chatDoneEventSchema.safeParse(meta).success).toBe(true);
+    expect(chatDoneEventSchema.safeParse({ ...meta, truncated: false }).success).toBe(false);
   });
 
   it('rejects an unknown event name', () => {

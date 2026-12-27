@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": 429,
+    "message": "Provider returned error",
+    "metadata": {
+      "provider_name": "upstream",
+      "limit_source": "upstream_provider_shared_pool"
+    }
+  }
+}

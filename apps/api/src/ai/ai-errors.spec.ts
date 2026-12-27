@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  AbortedError,
   AIError,
   AIUnavailableError,
   ProviderConfigError,
@@ -16,6 +17,7 @@ describe('AI errors', () => {
       new TimeoutError('timeout'),
       new ProviderError('500', { retryable: true }),
       new ProviderConfigError('404'),
+      new AbortedError('cancelled'),
       new AIUnavailableError('all failed', { reason: 'temporarily_unavailable' }),
     ];
 
@@ -28,6 +30,7 @@ describe('AI errors', () => {
       'TimeoutError',
       'ProviderError',
       'ProviderConfigError',
+      'AbortedError',
       'AIUnavailableError',
     ]);
   });

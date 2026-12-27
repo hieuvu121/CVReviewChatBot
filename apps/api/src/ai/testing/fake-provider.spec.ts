@@ -5,7 +5,12 @@ import { ProviderError, RateLimitError } from '../ai-errors.js';
 import { FakeProvider } from './fake-provider.js';
 
 function buildRequest(signal: AbortSignal = new AbortController().signal): AIRequest {
-  return { messages: [{ role: 'user', content: 'Hello' }], maxTokens: 100, signal };
+  return {
+    messages: [{ role: 'user', content: 'Hello' }],
+    maxTokens: 100,
+    temperature: 0.2,
+    signal,
+  };
 }
 
 async function collect(stream: AsyncIterable<AIStreamChunk>): Promise<AIStreamChunk[]> {
