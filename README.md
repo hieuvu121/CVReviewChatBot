@@ -52,6 +52,10 @@ are scripted. Start a chat question with a tag to pick what happens:
 | `#canary`         | The AI leaks its secret reference code; the server stops the answer               |
 | `#markdown`       | Every Markdown case: lists, code, links, a `javascript:` link, an image, raw HTML |
 
+The per-IP limit still applies: review and chat together allow 5 requests a minute (40 a
+day), uploads 10 a minute. The 6th quick question shows the "Too many requests" error in the
+chat; wait a minute or restart the API to reset the counters.
+
 The fake is for local development only: the API refuses to start with `AI_CHAIN=fake` when
 `NODE_ENV=production` or `VERCEL_ENV=production`. The Docker image sets
 `NODE_ENV=production`, so use the fake with `npm run dev`.
