@@ -7,16 +7,18 @@ const COUNTER_FROM = 0.8;
 interface ComposerProps {
   /** False until the review has loaded: the chat needs it. */
   enabled: boolean;
-  /** A reply is streaming: one question at a time. */
+  /** A reply is streaming: one question at a time, and Send becomes Stop. */
   busy: boolean;
   onSend: (question: string) => void;
+  onStop: () => void;
 }
 
 /**
  * The message box pinned under the conversation. Enter sends, Shift+Enter adds a line, and
- * Enter while an input method is composing (e.g. Vietnamese Telex) never sends.
+ * Enter while an input method is composing (e.g. Vietnamese Telex) never sends. While a reply
+ * streams, Send becomes Stop in the same place, and Escape stops too.
  */
-export function Composer({ enabled, busy, onSend }: ComposerProps) {
+export function Composer({ enabled, busy, onSend, onStop }: ComposerProps) {
   const [question, setQuestion] = useState('');
   const field = useRef<HTMLTextAreaElement>(null);
   const length = question.trim().length;
@@ -39,6 +41,11 @@ export function Composer({ enabled, busy, onSend }: ComposerProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Escape' && busy) {
+      event.preventDefault();
+      onStop();
+      return;
+    }
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
     event.preventDefault();
     send();
@@ -68,9 +75,15 @@ export function Composer({ enabled, busy, onSend }: ComposerProps) {
         }}
         onKeyDown={handleKeyDown}
       />
-      <button type="submit" className="button" disabled={!canSend}>
-        Send
-      </button>
+      {busy ? (
+        <button type="button" className="button button--quiet" onClick={onStop}>
+          Stop
+        </button>
+      ) : (
+        <button type="submit" className="button" disabled={!canSend}>
+          Send
+        </button>
+      )}
       {length >= LIMITS.questionMaxChars * COUNTER_FROM && (
         <p
           id="chat-question-counter"

@@ -5,10 +5,19 @@ import { Composer } from '../Composer';
 
 function setup(props: { enabled?: boolean; busy?: boolean } = {}) {
   const onSend = vi.fn();
-  render(<Composer enabled={props.enabled ?? true} busy={props.busy ?? false} onSend={onSend} />);
+  const onStop = vi.fn();
+  render(
+    <Composer
+      enabled={props.enabled ?? true}
+      busy={props.busy ?? false}
+      onSend={onSend}
+      onStop={onStop}
+    />,
+  );
   const field = screen.getByLabelText('Ask about your CV');
   const type = (value: string) => fireEvent.change(field, { target: { value } });
-  return { onSend, field, type, sendButton: screen.getByRole('button', { name: 'Send' }) };
+  const sendButton = screen.queryByRole('button', { name: 'Send' });
+  return { onSend, onStop, field, type, sendButton };
 }
 
 describe('Composer', () => {
@@ -46,7 +55,7 @@ describe('Composer', () => {
     const { onSend, type, sendButton } = setup();
     type('Which fix first?');
 
-    fireEvent.click(sendButton);
+    fireEvent.click(sendButton!);
 
     expect(onSend).toHaveBeenCalledWith('Which fix first?');
   });
@@ -87,13 +96,35 @@ describe('Composer', () => {
   });
 
   it('lets the user type the next question while a reply streams, but not send it', () => {
-    const { onSend, field, type, sendButton } = setup({ busy: true });
+    const { onSend, field, type } = setup({ busy: true });
     type('Next question');
 
     fireEvent.keyDown(field, { key: 'Enter' });
 
     expect(field).toBeEnabled();
-    expect(sendButton).toBeDisabled();
     expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('turns Send into Stop while a reply streams', () => {
+    const { onStop, sendButton } = setup({ busy: true });
+
+    expect(sendButton).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops with Escape while a reply streams, and not otherwise', () => {
+    const idle = setup();
+    fireEvent.keyDown(idle.field, { key: 'Escape' });
+    expect(idle.onStop).not.toHaveBeenCalled();
+  });
+
+  it('stops with Escape from the message box', () => {
+    const { onStop, field } = setup({ busy: true });
+
+    fireEvent.keyDown(field, { key: 'Escape' });
+
+    expect(onStop).toHaveBeenCalledTimes(1);
   });
 });

@@ -5,8 +5,23 @@ import { ReviewPanel } from '../review/ReviewPanel';
 import { CvSummary } from '../upload/CvSummary';
 import './Chat.css';
 import { Composer } from './Composer';
+import type { ChatEntry } from './chat-entries';
 import { MessageList } from './MessageList';
+import { useAutoScroll } from './useAutoScroll';
 import { useChat } from './useChat';
+
+/** What the screen-reader status says about the latest reply; errors speak for themselves. */
+function announcement(entries: ChatEntry[]): string {
+  const last = entries.at(-1);
+  if (last?.role !== 'assistant') return '';
+  const messages: Partial<Record<typeof last.status, string>> = {
+    streaming: 'The editor is replying.',
+    complete: 'Reply finished.',
+    truncated: 'Reply cut off.',
+    stopped: 'Reply stopped.',
+  };
+  return messages[last.status] ?? '';
+}
 
 interface ChatScreenProps {
   cv: CvExtractResponse;
@@ -20,6 +35,21 @@ interface ChatScreenProps {
 export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
   const [review, setReview] = useState<Review | undefined>(undefined);
   const chat = useChat({ cvText: cv.cvText, review });
+  const {
+    ref: conversationRef,
+    following,
+    onScroll,
+    scrollToLatest,
+  } = useAutoScroll({
+    streaming: chat.isStreaming,
+    content: chat.entries,
+  });
+
+  /** A new question always jumps to the bottom and follows its reply. */
+  function send(question: string) {
+    chat.send(question);
+    requestAnimationFrame(scrollToLatest);
+  }
 
   return (
     <div className="chat-shell">
@@ -31,15 +61,28 @@ export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
           </button>
         </div>
       </header>
-      <main className="conversation">
+      <main className="conversation" ref={conversationRef} onScroll={onScroll}>
         <div className="conversation__column">
           <CvSummary cv={cv} />
           <ReviewPanel cvText={cv.cvText} onReady={setReview} />
-          <MessageList entries={chat.entries} />
+          <MessageList entries={chat.entries} onRetry={chat.retry} />
         </div>
       </main>
       <div className="composer-bar">
-        <Composer enabled={review !== undefined} busy={chat.isStreaming} onSend={chat.send} />
+        {chat.isStreaming && !following && (
+          <button type="button" className="button latest" onClick={scrollToLatest}>
+            <span aria-hidden="true">↓</span> Latest
+          </button>
+        )}
+        <Composer
+          enabled={review !== undefined}
+          busy={chat.isStreaming}
+          onSend={send}
+          onStop={chat.stop}
+        />
+        <p role="status" className="visually-hidden">
+          {announcement(chat.entries)}
+        </p>
       </div>
     </div>
   );

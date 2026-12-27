@@ -82,8 +82,50 @@
   white-space: pre-wrap;
 }
 
+/* States of a reply */
+.message__note {
+  font-size: var(--text-sm);
+  color: var(--pen);
+  font-weight: 600;
+}
+
+.typing {
+  display: flex;
+  gap: var(--space-1);
+  min-height: 1.55em;
+  align-items: center;
+}
+
+.typing__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  animation: typing 1.2s ease-in-out infinite;
+}
+
+.typing__dot:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.typing__dot:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
 /* Composer */
 .composer-bar {
+  position: relative;
   border-top: 1px solid var(--rule);
   background: var(--card);
   padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
@@ -125,4 +167,13 @@
 .composer__counter--over {
   color: var(--pen);
   font-weight: 600;
+}
+
+/* Shown above the composer when the user scrolled up during a reply. */
+.latest {
+  position: absolute;
+  bottom: calc(100% + var(--space-3));
+  left: 50%;
+  translate: -50% 0;
+  box-shadow: var(--shadow);
 }

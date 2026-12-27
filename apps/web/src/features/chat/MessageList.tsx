@@ -1,7 +1,43 @@
-import type { ChatEntry } from './chat-entries';
+import { ErrorAlert } from '../../components/ErrorAlert';
+import type { AssistantEntry, ChatEntry } from './chat-entries';
+
+interface MessageListProps {
+  entries: ChatEntry[];
+  onRetry: (assistantId: string) => void;
+}
+
+function TypingIndicator() {
+  return (
+    <p className="typing">
+      <span className="visually-hidden">The editor is replying</span>
+      <span className="typing__dot" aria-hidden="true" />
+      <span className="typing__dot" aria-hidden="true" />
+      <span className="typing__dot" aria-hidden="true" />
+    </p>
+  );
+}
+
+/** One reply: its text so far, and what happened to it (F3-chat.md → 7). */
+function Reply({ entry, onRetry }: { entry: AssistantEntry; onRetry: (id: string) => void }) {
+  const waiting = entry.status === 'streaming' && entry.content === '';
+  return (
+    <li className="message message--assistant">
+      <p className="message__label">Editor</p>
+      {waiting && <TypingIndicator />}
+      {entry.content !== '' && <div className="message__text">{entry.content}</div>}
+      {entry.status === 'stopped' && <p className="message__note">Stopped</p>}
+      {entry.status === 'truncated' && (
+        <p className="message__note">Reply cut off. Ask to continue.</p>
+      )}
+      {(entry.status === 'failed' || entry.status === 'interrupted') && entry.error && (
+        <ErrorAlert error={entry.error} onRetry={() => onRetry(entry.id)} />
+      )}
+    </li>
+  );
+}
 
 /** The follow-up questions and replies, in order. Text keeps its line breaks. */
-export function MessageList({ entries }: { entries: ChatEntry[] }) {
+export function MessageList({ entries, onRetry }: MessageListProps) {
   if (entries.length === 0) return null;
   return (
     <ol className="messages" aria-label="Follow-up chat">
@@ -12,10 +48,7 @@ export function MessageList({ entries }: { entries: ChatEntry[] }) {
             <p className="message__text">{entry.content}</p>
           </li>
         ) : (
-          <li key={entry.id} className="message message--assistant">
-            <p className="message__label">Editor</p>
-            <div className="message__text">{entry.content}</div>
-          </li>
+          <Reply key={entry.id} entry={entry} onRetry={onRetry} />
         ),
       )}
     </ol>

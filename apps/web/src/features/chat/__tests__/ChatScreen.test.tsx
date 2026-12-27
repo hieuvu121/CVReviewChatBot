@@ -13,6 +13,26 @@ function streamed(body: string): Response {
 }
 
 const DONE = { provider: 'fake', model: 'm', usage: null, rateLimit: null };
+const token = (text: string) => `event: token\ndata: ${JSON.stringify({ text })}\n\n`;
+
+/** A stream that sends one token and stays open until the request is aborted. */
+function openStream(firstToken: string, signal: AbortSignal): Response {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(token(firstToken)));
+      signal.addEventListener('abort', () =>
+        controller.error(new DOMException('Aborted', 'AbortError')),
+      );
+    },
+  });
+  return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } });
+}
+
+function ask(question: string) {
+  const field = screen.getByLabelText('Ask about your CV');
+  fireEvent.change(field, { target: { value: question } });
+  fireEvent.keyDown(field, { key: 'Enter' });
+}
 
 describe('ChatScreen', () => {
   beforeEach(() => {
@@ -69,5 +89,48 @@ describe('ChatScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
 
     expect(onStartOver).toHaveBeenCalled();
+  });
+
+  it('Stop ends the reply, keeps its text and gives Send back', async () => {
+    reviewSession.write(SAMPLE_REVIEW);
+    fetchMock.mockImplementation((_url, init) =>
+      Promise.resolve(openStream('A first part that keeps coming', init!.signal!)),
+    );
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
+
+    ask('Rewrite my summary');
+    const stop = await screen.findByRole('button', { name: 'Stop' });
+    expect(await screen.findByText('A first part that keeps coming')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('The editor is replying.');
+    fireEvent.click(stop);
+
+    expect(screen.getByText('Stopped')).toBeInTheDocument();
+    expect(screen.getByText('A first part that keeps coming')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Reply stopped.');
+  });
+
+  it('shows an error in the chat, and Try again asks the same question again', async () => {
+    reviewSession.write(SAMPLE_REVIEW);
+    const busy = { type: 'ai_unavailable', message: 'The AI is busy right now.', retryable: true };
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: busy }), { status: 503 }))
+      .mockResolvedValueOnce(
+        streamed(
+          `${token('Here is a better summary.')}event: done\ndata: ${JSON.stringify(DONE)}\n\n`,
+        ),
+      );
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
+
+    ask('Rewrite my summary');
+    expect(await screen.findByRole('alert')).toHaveTextContent('The AI is busy right now.');
+    expect(screen.getByText('Rewrite my summary')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('Here is a better summary.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Rewrite my summary')).toHaveLength(1);
+    const retried = JSON.parse(fetchMock.mock.calls[1]![1]!.body as string) as { question: string };
+    expect(retried.question).toBe('Rewrite my summary');
   });
 });
