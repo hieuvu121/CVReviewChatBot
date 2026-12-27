@@ -1,15 +1,24 @@
 import type { ReviewResponse } from '@cv-review/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { toAppErrorIfUnavailable } from '../ai/ai-app-error.js';
+import { AI_UNAVAILABLE_MESSAGES, toAppErrorIfUnavailable } from '../ai/ai-app-error.js';
 import { AI_PROVIDER, type AIProvider, type AIResult } from '../ai/ai-provider.js';
+import { RequestDeadline } from '../ai/fallback/request-deadline.js';
 import { AppError } from '../common/errors/app-error.js';
 import { buildReviewPrompt, type ReviewPrompt } from '../prompt/review-prompt.js';
 import { detectInjection } from '../security/injection-detector.js';
 import { validateReview } from './review-validator.js';
 
-/** F4 4.6 and the F2-F5 design → 1, 2. */
-export const REVIEW_CALL = { maxTokens: 2_000, temperature: 0.2, maxAttempts: 2 } as const;
+/** F4 4.1, 4.6 and the F2-F5 design → 2, 4. */
+export const REVIEW_CALL = {
+  maxTokens: 2_000,
+  temperature: 0.2,
+  maxAttempts: 2,
+  /** One budget for the whole review, retries included: the user waits on a skeleton. */
+  budgetMs: 50_000,
+  /** A retry starts only with at least this much budget left; a review takes ~5–10 s. */
+  minRetryMs: 15_000,
+} as const;
 
 export const INVALID_OUTPUT_MESSAGE =
   'The AI returned a review we could not use. Please try again.';
@@ -18,6 +27,12 @@ interface ReviewContext {
   signal: AbortSignal;
   /** For logs only. */
   requestId: string;
+}
+
+/** What happened so far in one review, to pick the right error when time runs out. */
+interface Attempts {
+  /** `provider:model` whose reply failed validation; the retry tries it last. */
+  lastRejected?: string;
 }
 
 /** The structured first review: prompt, AI call, validation, one retry. Logs metadata only. */
@@ -35,34 +50,65 @@ export class ReviewService {
       );
     }
 
-    for (let attempt = 1; attempt <= REVIEW_CALL.maxAttempts; attempt += 1) {
-      const prompt = buildReviewPrompt(cvText, { injectionFlagged: injection.flagged });
-      const result = await this.generate(prompt, signal);
-      const validation = validateReview(result.text, { cvText, canary: prompt.canary });
-      if (validation.ok) {
-        return { review: validation.review, meta: result.meta };
+    const startedAt = Date.now();
+    const budget = new RequestDeadline(signal, REVIEW_CALL.budgetMs);
+    const attempts: Attempts = {};
+    try {
+      for (let attempt = 1; attempt <= REVIEW_CALL.maxAttempts; attempt += 1) {
+        const left = REVIEW_CALL.budgetMs - (Date.now() - startedAt);
+        if (attempt > 1 && left < REVIEW_CALL.minRetryMs) break;
+
+        const prompt = buildReviewPrompt(cvText, { injectionFlagged: injection.flagged });
+        const result = await this.generate(prompt, budget, signal, attempts);
+        const validation = validateReview(result.text, { cvText, canary: prompt.canary });
+        if (validation.ok) {
+          return { review: validation.review, meta: result.meta };
+        }
+        this.logger.warn(
+          `security: review rejected (${validation.reason}) attempt=${attempt} ` +
+            `provider=${result.meta.provider} model=${result.meta.model} requestId=${requestId}`,
+        );
+        // A leaked prompt is an attack that worked: never try it again.
+        if (validation.reason === 'leaked_prompt') break;
+        attempts.lastRejected = `${result.meta.provider}:${result.meta.model}`;
       }
-      this.logger.warn(
-        `security: review rejected (${validation.reason}) attempt=${attempt} ` +
-          `provider=${result.meta.provider} model=${result.meta.model} requestId=${requestId}`,
-      );
-      // A leaked prompt is an attack that worked: never try it again.
-      if (validation.reason === 'leaked_prompt') break;
+      throw new AppError('ai_invalid_output', INVALID_OUTPUT_MESSAGE);
+    } finally {
+      budget.clear();
     }
-    throw new AppError('ai_invalid_output', INVALID_OUTPUT_MESSAGE);
   }
 
-  private async generate(prompt: ReviewPrompt, signal: AbortSignal): Promise<AIResult> {
+  private async generate(
+    prompt: ReviewPrompt,
+    budget: RequestDeadline,
+    clientSignal: AbortSignal,
+    attempts: Attempts,
+  ): Promise<AIResult> {
     try {
       return await this.ai.generate({
         messages: prompt.messages,
         maxTokens: REVIEW_CALL.maxTokens,
         temperature: REVIEW_CALL.temperature,
         json: true,
-        signal,
+        signal: budget.signal,
+        avoidEntry: attempts.lastRejected,
       });
     } catch (error) {
+      if (budget.expired && !clientSignal.aborted) {
+        throw outOfTime(attempts, error);
+      }
       throw toAppErrorIfUnavailable(error);
     }
   }
+}
+
+/** The budget ran out: after an unusable reply that is the error to report, else the AI was slow. */
+function outOfTime(attempts: Attempts, cause: unknown): AppError {
+  if (attempts.lastRejected !== undefined) {
+    return new AppError('ai_invalid_output', INVALID_OUTPUT_MESSAGE, { cause });
+  }
+  return new AppError('ai_unavailable', AI_UNAVAILABLE_MESSAGES.temporarily_unavailable, {
+    reason: 'temporarily_unavailable',
+    cause,
+  });
 }

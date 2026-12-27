@@ -41,7 +41,7 @@ export class FallbackProvider implements AIProvider {
     const deadline = new RequestDeadline(request.signal, this.deadlines.generateMs);
     const failures: AIError[] = [];
     try {
-      for (const entry of this.entries) {
+      for (const entry of this.inOrder(request)) {
         try {
           return await entry.provider.generate({ ...request, signal: deadline.signal });
         } catch (error) {
@@ -59,7 +59,7 @@ export class FallbackProvider implements AIProvider {
     const deadline = new RequestDeadline(request.signal, this.deadlines.firstTokenMs);
     const failures: AIError[] = [];
     try {
-      for (const entry of this.entries) {
+      for (const entry of this.inOrder(request)) {
         let sentToken = false;
         try {
           for await (const chunk of entry.provider.stream({
@@ -84,6 +84,12 @@ export class FallbackProvider implements AIProvider {
     } finally {
       deadline.clear();
     }
+  }
+
+  /** The chain order, with `request.avoidEntry` moved to the end when it is in the chain. */
+  private inOrder(request: AIRequest): ChainEntry[] {
+    const avoided = this.entries.filter((entry) => entry.name === request.avoidEntry);
+    return [...this.entries.filter((entry) => entry.name !== request.avoidEntry), ...avoided];
   }
 
   /** Keeps a provider failure and moves on; anything else ends the request at once. */
