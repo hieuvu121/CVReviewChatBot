@@ -7,6 +7,8 @@
  * them in the F3 feature design.
  */
 export const LIMITS = {
+  /** Largest CV upload; Vercel Hobby rejects bodies over 4.5 MB before the API runs. */
+  cvFileMaxBytes: 4 * 1024 * 1024,
   /** Longest CV text sent to the AI; longer text is cut and marked `truncated`. */
   cvTextMaxChars: 12_000,
   /** Longest follow-up question a user can send. */
