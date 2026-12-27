@@ -65,6 +65,10 @@ export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
       <main className="conversation" ref={conversationRef} onScroll={onScroll}>
         <div className="conversation__column">
           <CvSummary cv={cv} />
+          <p className="notice">
+            Your CV and this chat stay in this browser tab only. They are deleted when you close the
+            tab or press Start over.
+          </p>
           <ReviewPanel cvText={cv.cvText} onReady={setReview} />
           {review && chat.entries.length === 0 && (
             <SuggestedQuestions
