@@ -21,10 +21,10 @@ export const SAVE_EVERY_MS = 500;
 export interface Chat {
   entries: ChatEntry[];
   isStreaming: boolean;
-  send(question: string): void;
-  stop(): void;
+  send: (question: string) => void;
+  stop: () => void;
   /** Asks the question of a `failed` or `interrupted` reply again, in its place. */
-  retry(assistantId: string): void;
+  retry: (assistantId: string) => void;
 }
 
 const newId = () => crypto.randomUUID();
@@ -49,7 +49,7 @@ function failedEntry(entry: AssistantEntry, end: Extract<ChatStreamEnd, { type: 
  * The follow-up chat (F3-chat.md → 6): one reply at a time, kept in `sessionStorage`.
  * An error only changes its own reply, so the conversation is never lost.
  */
-export function useChat({ cvText, review }: { cvText: string; review: Review }): Chat {
+export function useChat({ cvText, review }: { cvText: string; review?: Review }): Chat {
   const [stored] = useState(() => chatSession.read());
   const [entries, setEntries] = useState<ChatEntry[]>(() => restoreEntries(stored?.entries ?? []));
   const usage = useRef(stored?.usage ?? NO_USAGE);
@@ -87,7 +87,7 @@ export function useChat({ cvText, review }: { cvText: string; review: Review }):
     }
   }
 
-  function ask(question: string, history: ChatEntry[], assistantId: string) {
+  function ask(question: string, history: ChatEntry[], assistantId: string, about: Review) {
     const current = new AbortController();
     controller.current = current;
     pendingText.current = '';
@@ -96,7 +96,7 @@ export function useChat({ cvText, review }: { cvText: string; review: Review }):
       flushTimer.current ??= setTimeout(() => flushTokens(assistantId), TOKEN_BATCH_MS);
     };
     streamChat(
-      { cvText, review, history: historyFor(history), question },
+      { cvText, review: about, history: historyFor(history), question },
       { signal: current.signal, onToken },
     )
       .then((end) => {
@@ -114,14 +114,15 @@ export function useChat({ cvText, review }: { cvText: string; review: Review }):
 
   function send(question: string) {
     const text = question.trim();
-    if (text === '' || isStreaming) return;
+    // The chat needs the review: the composer stays disabled until it has loaded.
+    if (text === '' || isStreaming || !review) return;
     const assistantId = newId();
     setEntries([
       ...entries,
       { id: newId(), role: 'user', content: text },
       { id: assistantId, role: 'assistant', content: '', status: 'streaming' },
     ]);
-    ask(text, entries, assistantId);
+    ask(text, entries, assistantId, review);
   }
 
   function stop() {
@@ -143,7 +144,7 @@ export function useChat({ cvText, review }: { cvText: string; review: Review }):
   function retry(assistantId: string) {
     const index = entries.findIndex((entry) => entry.id === assistantId);
     const question = entries[index - 1];
-    if (isStreaming || index < 1 || question?.role !== 'user') return;
+    if (isStreaming || !review || index < 1 || question?.role !== 'user') return;
     const replacementId = newId();
     setEntries(
       entries.map((entry) =>
@@ -152,7 +153,7 @@ export function useChat({ cvText, review }: { cvText: string; review: Review }):
           : entry,
       ),
     );
-    ask(question.content, entries.slice(0, index - 1), replacementId);
+    ask(question.content, entries.slice(0, index - 1), replacementId, review);
   }
 
   // Saves at once when an entry is added or changes status; text arriving while a reply

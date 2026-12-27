@@ -1,8 +1,7 @@
 import type { CvExtractResponse } from '@cv-review/shared';
 import { useState } from 'react';
 
-import { ReviewPanel } from './features/review/ReviewPanel';
-import { CvSummary } from './features/upload/CvSummary';
+import { ChatScreen } from './features/chat/ChatScreen';
 import { UploadScreen } from './features/upload/UploadScreen';
 import { clearSession, cvSession } from './session/session-store';
 
@@ -19,6 +18,8 @@ export function App() {
     setCv(undefined);
   }
 
+  if (cv) return <ChatScreen cv={cv} onStartOver={startOver} />;
+
   return (
     <div className="page">
       <header className="masthead">
@@ -30,17 +31,7 @@ export function App() {
         </p>
       </header>
       <main className="page__main">
-        {cv ? (
-          <>
-            <CvSummary cv={cv} />
-            <ReviewPanel cvText={cv.cvText} />
-            <button type="button" className="button button--quiet" onClick={startOver}>
-              Start over
-            </button>
-          </>
-        ) : (
-          <UploadScreen onUploaded={handleUploaded} />
-        )}
+        <UploadScreen onUploaded={handleUploaded} />
       </main>
     </div>
   );
