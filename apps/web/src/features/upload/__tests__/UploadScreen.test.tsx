@@ -31,7 +31,6 @@ describe('UploadScreen', () => {
 
     act(() => FakeXhr.last!.progress(45, 100));
     expect(screen.getByRole('status')).toHaveTextContent('Uploading… 45%');
-    expect(screen.getByLabelText('Choose a PDF')).toBeDisabled();
 
     act(() => FakeXhr.last!.upload.onload?.());
     expect(screen.getByRole('status')).toHaveTextContent('Reading your CV…');
@@ -77,6 +76,34 @@ describe('UploadScreen', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('larger than 4 MB');
     expect(FakeXhr.last).toBeUndefined();
+  });
+
+  it('cancels the running upload when another file is picked', async () => {
+    const onUploaded = vi.fn();
+    render(<UploadScreen onUploaded={onUploaded} />);
+    choose(pdf);
+    const first = FakeXhr.last!;
+    act(() => first.progress(30, 100));
+
+    const other = new File(['%PDF-1.7'], 'second-cv.pdf', { type: 'application/pdf' });
+    choose(other);
+
+    expect(first.aborted).toBe(true);
+    expect(FakeXhr.last).not.toBe(first);
+    expect(screen.getByText('second-cv.pdf')).toBeInTheDocument();
+    act(() => FakeXhr.last!.respond(200, SAMPLE_CV));
+    await waitFor(() => expect(onUploaded).toHaveBeenCalledTimes(1));
+  });
+
+  it('cancels the running upload when the new file is not a PDF', () => {
+    render(<UploadScreen onUploaded={vi.fn()} />);
+    choose(pdf);
+    const first = FakeXhr.last!;
+
+    choose(new File(['x'], 'cv.docx', { type: 'application/msword' }));
+
+    expect(first.aborted).toBe(true);
+    expect(screen.getByRole('alert')).toHaveTextContent('not a PDF');
   });
 
   it('cancels the upload when the screen goes away', () => {

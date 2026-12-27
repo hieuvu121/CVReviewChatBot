@@ -30,17 +30,4 @@ describe('Dropzone', () => {
     expect(onFile).toHaveBeenCalledWith(pdf);
     expect(zone).not.toHaveClass('dropzone--active');
   });
-
-  it('ignores files while disabled', () => {
-    const onFile = vi.fn();
-    render(<Dropzone onFile={onFile} disabled />);
-    const zone = screen.getByTestId('dropzone');
-
-    const drop = createEvent.drop(zone);
-    Object.defineProperty(drop, 'dataTransfer', { value: { files: [pdf] } });
-    fireEvent(zone, drop);
-
-    expect(onFile).not.toHaveBeenCalled();
-    expect(screen.getByLabelText('Choose a PDF')).toBeDisabled();
-  });
 });

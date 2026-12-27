@@ -24,27 +24,32 @@ export function UploadScreen({ onUploaded }: UploadScreenProps) {
 
   useEffect(() => () => controller.current?.abort(), []);
 
+  /** A new file always replaces the one before: its upload, if still running, is cancelled. */
   function start(file: File) {
+    controller.current?.abort();
     const problem = checkFile(file);
     if (problem) {
       setState({ status: 'error', file, error: problem });
       return;
     }
-    controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
 
     uploadCv(
       file,
-      (progress) =>
+      (progress) => {
+        if (current.signal.aborted) return;
         setState(
           progress.stage === 'uploading'
             ? { status: 'uploading', file, percent: progress.percent }
             : { status: 'reading', file },
-        ),
+        );
+      },
       current.signal,
     )
-      .then(onUploaded)
+      .then((cv) => {
+        if (!current.signal.aborted) onUploaded(cv);
+      })
       .catch((error: unknown) => {
         if (current.signal.aborted) return;
         const apiError = error instanceof ApiRequestError ? error.apiError : UNEXPECTED_ERROR;
@@ -52,14 +57,12 @@ export function UploadScreen({ onUploaded }: UploadScreenProps) {
       });
   }
 
-  const busy = state.status === 'uploading' || state.status === 'reading';
-
   return (
     <section className="card upload" aria-labelledby="upload-title">
       <h2 id="upload-title" className="upload__title">
         Upload your CV
       </h2>
-      <Dropzone onFile={start} disabled={busy} />
+      <Dropzone onFile={start} />
 
       {state.status !== 'idle' && (
         <p className="upload__file">
