@@ -133,4 +133,47 @@ describe('ChatScreen', () => {
     const retried = JSON.parse(fetchMock.mock.calls[1]![1]!.body as string) as { question: string };
     expect(retried.question).toBe('Rewrite my summary');
   });
+
+  it("offers the review's suggested questions as chips, sends one, then hides them", async () => {
+    reviewSession.write(SAMPLE_REVIEW);
+    fetchMock.mockResolvedValue(
+      streamed(`${token('Here is how.')}event: done\ndata: ${JSON.stringify(DONE)}\n\n`),
+    );
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
+    const [first] = SAMPLE_REVIEW.review.suggestedQuestions!;
+
+    fireEvent.click(screen.getByRole('button', { name: first }));
+
+    expect(await screen.findByText('Here is how.')).toBeInTheDocument();
+    expect(JSON.parse(fetchMock.mock.calls[0]![1]!.body as string)).toMatchObject({
+      question: first,
+    });
+    expect(screen.queryByRole('button', { name: first })).not.toBeInTheDocument();
+  });
+
+  it('offers default questions when the review has none', () => {
+    reviewSession.write({
+      ...SAMPLE_REVIEW,
+      review: { ...SAMPLE_REVIEW.review, suggestedQuestions: [] },
+    });
+
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
+
+    expect(
+      screen.getByRole('button', { name: 'Which fix should I do first?' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renders the reply as Markdown, but the question as plain text', async () => {
+    reviewSession.write(SAMPLE_REVIEW);
+    fetchMock.mockResolvedValue(
+      streamed(`${token('Use **numbers**.')}event: done\ndata: ${JSON.stringify(DONE)}\n\n`),
+    );
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
+
+    ask('Why **bold**?');
+
+    expect((await screen.findByText('numbers')).tagName).toBe('STRONG');
+    expect(screen.getByText('Why **bold**?')).toBeInTheDocument();
+  });
 });

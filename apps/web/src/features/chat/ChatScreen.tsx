@@ -7,6 +7,7 @@ import './Chat.css';
 import { Composer } from './Composer';
 import type { ChatEntry } from './chat-entries';
 import { MessageList } from './MessageList';
+import { SuggestedQuestions } from './SuggestedQuestions';
 import { useAutoScroll } from './useAutoScroll';
 import { useChat } from './useChat';
 
@@ -65,6 +66,13 @@ export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
         <div className="conversation__column">
           <CvSummary cv={cv} />
           <ReviewPanel cvText={cv.cvText} onReady={setReview} />
+          {review && chat.entries.length === 0 && (
+            <SuggestedQuestions
+              questions={review.suggestedQuestions ?? []}
+              disabled={chat.isStreaming}
+              onAsk={send}
+            />
+          )}
           <MessageList entries={chat.entries} onRetry={chat.retry} />
         </div>
       </main>

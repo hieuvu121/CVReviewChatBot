@@ -1,5 +1,6 @@
 import { ErrorAlert } from '../../components/ErrorAlert';
 import type { AssistantEntry, ChatEntry } from './chat-entries';
+import { ReplyMarkdown } from './ReplyMarkdown';
 
 interface MessageListProps {
   entries: ChatEntry[];
@@ -24,7 +25,7 @@ function Reply({ entry, onRetry }: { entry: AssistantEntry; onRetry: (id: string
     <li className="message message--assistant">
       <p className="message__label">Editor</p>
       {waiting && <TypingIndicator />}
-      {entry.content !== '' && <div className="message__text">{entry.content}</div>}
+      {entry.content !== '' && <ReplyMarkdown text={entry.content} />}
       {entry.status === 'stopped' && <p className="message__note">Stopped</p>}
       {entry.status === 'truncated' && (
         <p className="message__note">Reply cut off. Ask to continue.</p>
@@ -36,7 +37,7 @@ function Reply({ entry, onRetry }: { entry: AssistantEntry; onRetry: (id: string
   );
 }
 
-/** The follow-up questions and replies, in order. Text keeps its line breaks. */
+/** The follow-up questions and replies, in order. Questions are plain text; replies Markdown. */
 export function MessageList({ entries, onRetry }: MessageListProps) {
   if (entries.length === 0) return null;
   return (
