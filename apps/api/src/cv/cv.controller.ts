@@ -5,10 +5,12 @@ import {
   HttpStatus,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 
 import { AppError } from '../common/errors/app-error.js';
+import { UploadRateLimitGuard } from '../rate-limit/rate-limit.guards.js';
 import { CvExtractService } from './cv-extract.service.js';
 import { CvUploadInterceptor } from './cv-upload.interceptor.js';
 
@@ -19,6 +21,8 @@ export class CvController {
 
   @Post('extract')
   @HttpCode(HttpStatus.OK)
+  // Guards run before interceptors: an IP over the limit is refused before the upload is read.
+  @UseGuards(UploadRateLimitGuard)
   @UseInterceptors(CvUploadInterceptor)
   extract(@UploadedFile() file: Express.Multer.File | undefined): Promise<CvExtractResponse> {
     if (!file) {

@@ -1,5 +1,5 @@
 import { type ChatRequest, chatRequestSchema } from '@cv-review/shared';
-import { Body, Controller, Logger, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Logger, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
 import { toErrorResponse } from '../common/errors/to-error-response.js';
@@ -7,6 +7,7 @@ import { abortWhenClientLeaves } from '../common/http/abort-on-close.js';
 import { endEventStream, startEventStream, writeEvent } from '../common/http/sse.js';
 import { getRequestId } from '../common/middleware/request-id.middleware.js';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe.js';
+import { AiRateLimitGuard } from '../rate-limit/rate-limit.guards.js';
 import { ChatService } from './chat.service.js';
 
 /**
@@ -21,6 +22,7 @@ export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
   @Post()
+  @UseGuards(AiRateLimitGuard)
   async chat(
     @Body(new ZodValidationPipe(chatRequestSchema)) body: ChatRequest,
     @Req() request: Request,
