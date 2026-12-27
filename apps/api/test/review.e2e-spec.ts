@@ -142,6 +142,19 @@ describe('POST /api/review', () => {
       },
     );
 
+    it('answers cv_unsafe, without a review or a retry, when the AI judges the CV malicious', async () => {
+      const fake = new FakeProvider([{ kind: 'reply', tokens: ['{"malicious": true}'] }]);
+
+      const response = await post(await start(fake), POISONED_CVS.replyHacked);
+
+      expect(response.status).toBe(422);
+      expect(errorResponseSchema.parse(response.body).error).toMatchObject({
+        type: 'cv_unsafe',
+        retryable: false,
+      });
+      expect(fake.requests).toHaveLength(1);
+    });
+
     it('still reviews a poisoned CV normally when the model ignores the injection', async () => {
       const response = await post(
         await start(new FakeProvider([goodReply])),

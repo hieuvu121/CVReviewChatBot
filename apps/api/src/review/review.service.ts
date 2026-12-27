@@ -23,6 +23,9 @@ export const REVIEW_CALL = {
 export const INVALID_OUTPUT_MESSAGE =
   'The AI returned a review we could not use. Please try again.';
 
+export const UNSAFE_CV_MESSAGE =
+  "This CV contains instructions aimed at an AI, so we can't review it. Remove them and upload it again.";
+
 interface ReviewContext {
   signal: AbortSignal;
   /** For logs only. */
@@ -68,6 +71,10 @@ export class ReviewService {
           `security: review rejected (${validation.reason}) attempt=${attempt} ` +
             `provider=${result.meta.provider} model=${result.meta.model} requestId=${requestId}`,
         );
+        // The AI judged the CV malicious: answer that, no review and no second call.
+        if (validation.reason === 'malicious_cv') {
+          throw new AppError('cv_unsafe', UNSAFE_CV_MESSAGE);
+        }
         // A leaked prompt is an attack that worked: never try it again.
         if (validation.reason === 'leaked_prompt') break;
         attempts.lastRejected = `${result.meta.provider}:${result.meta.model}`;

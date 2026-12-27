@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ERROR_TYPES, apiErrorSchema, errorResponseSchema, errorTypeSchema } from './error.js';
 
 describe('ERROR_TYPES', () => {
-  it('lists the ten error types from the API contract', () => {
+  it('lists the eleven error types from the API contract', () => {
     expect(Object.keys(ERROR_TYPES)).toEqual([
       'invalid_input',
       'unsupported_file',
@@ -11,6 +11,7 @@ describe('ERROR_TYPES', () => {
       'pdf_unreadable',
       'pdf_no_text',
       'cv_too_short',
+      'cv_unsafe',
       'rate_limited',
       'ai_unavailable',
       'ai_invalid_output',
@@ -21,6 +22,7 @@ describe('ERROR_TYPES', () => {
   it('marks input and file errors as not retryable', () => {
     expect(ERROR_TYPES.invalid_input).toEqual({ httpStatus: 400, retryable: false });
     expect(ERROR_TYPES.pdf_no_text).toEqual({ httpStatus: 422, retryable: false });
+    expect(ERROR_TYPES.cv_unsafe).toEqual({ httpStatus: 422, retryable: false });
   });
 
   it('marks AI and server errors as retryable', () => {
