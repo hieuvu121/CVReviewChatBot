@@ -19,6 +19,20 @@ function parseJson(text: string): unknown {
   return JSON.parse(unfenced);
 }
 
+/** A bullet sign the model copied from the CV: "- ", "• ", "* ", "– ". */
+const LEADING_BULLET = /^[-•*–—▪◦·]\s*/u;
+
+function withoutBulletSigns(review: Review): Review {
+  return {
+    ...review,
+    rewrittenBullets: review.rewrittenBullets.map((bullet) => ({
+      ...bullet,
+      original: bullet.original.replace(LEADING_BULLET, '').trim() || bullet.original,
+      improved: bullet.improved.replace(LEADING_BULLET, '').trim() || bullet.improved,
+    })),
+  };
+}
+
 /** The text the model wrote itself; `original` is left out because it comes from the CV. */
 function writtenText(review: Review): string {
   return [
@@ -54,5 +68,5 @@ export function validateReview(
   if (!review.rewrittenBullets.every((bullet) => isBulletFromCv(bullet.original, context.cvText))) {
     return { ok: false, reason: 'invented_bullet' };
   }
-  return { ok: true, review };
+  return { ok: true, review: withoutBulletSigns(review) };
 }

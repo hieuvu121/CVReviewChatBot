@@ -19,6 +19,19 @@ describe('validateReview', () => {
     expect(result.ok && result.review.strengths).toHaveLength(3);
   });
 
+  it('drops bullet signs the model copied from the CV', () => {
+    const reply = buildReviewReply();
+    reply.rewrittenBullets[0]!.original = '- Built APIs for the sales system';
+    reply.rewrittenBullets[0]!.improved = '• Built 12 NestJS REST APIs';
+
+    const result = validate(reply);
+
+    expect(result.ok && result.review.rewrittenBullets[0]).toMatchObject({
+      original: 'Built APIs for the sales system',
+      improved: 'Built 12 NestJS REST APIs',
+    });
+  });
+
   it('accepts a review wrapped in a json code fence', () => {
     expect(validate(`\`\`\`json\n${JSON.stringify(buildReviewReply())}\n\`\`\``).ok).toBe(true);
   });
