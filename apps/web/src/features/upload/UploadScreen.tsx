@@ -2,6 +2,7 @@ import type { ApiError, CvExtractResponse } from '@cv-review/shared';
 import { useEffect, useRef, useState } from 'react';
 
 import { ApiRequestError, UNEXPECTED_ERROR } from '../../api/api-error';
+import { ErrorAlert } from '../../components/ErrorAlert';
 import { Dropzone } from './Dropzone';
 import { checkFile, formatFileSize } from './file-checks';
 import { uploadCv } from './upload-cv';
@@ -87,18 +88,7 @@ export function UploadScreen({ onUploaded }: UploadScreenProps) {
       </div>
 
       {state.status === 'error' && (
-        <div role="alert" className="alert">
-          <p>{state.error.message}</p>
-          {state.error.retryable && (
-            <button
-              type="button"
-              className="button button--quiet"
-              onClick={() => start(state.file)}
-            >
-              Try again
-            </button>
-          )}
-        </div>
+        <ErrorAlert error={state.error} onRetry={() => start(state.file)} />
       )}
 
       <p className="notice">

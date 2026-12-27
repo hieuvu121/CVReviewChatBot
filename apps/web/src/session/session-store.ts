@@ -1,4 +1,4 @@
-import { cvExtractResponseSchema } from '@cv-review/shared';
+import { cvExtractResponseSchema, reviewResponseSchema } from '@cv-review/shared';
 import type * as z from 'zod';
 
 /**
@@ -78,3 +78,6 @@ export function clearSession(): void {
 
 /** The uploaded CV: text and file details from `POST /api/cv/extract`. */
 export const cvSession = sessionItem('cv', cvExtractResponseSchema);
+
+/** The review of that CV, generated once (F4 1: a refresh never calls the AI again). */
+export const reviewSession = sessionItem('review', reviewResponseSchema);

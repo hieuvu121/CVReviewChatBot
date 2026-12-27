@@ -10,6 +10,11 @@ describe('App', () => {
   beforeEach(() => {
     sessionStorage.clear();
     vi.stubGlobal('XMLHttpRequest', FakeXhr);
+    // The review request stays pending: these tests are about the CV, not the review.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => undefined)),
+    );
   });
 
   afterEach(() => {
