@@ -2,9 +2,8 @@
  * Size limits shared by the API and the web app (docs/design/API.md →
  * "Rules for every endpoint").
  *
- * The chat numbers are first guesses. Every user shares the same free AI token
- * quota, so they are expected to go down once real usage is measured; settle
- * them in the F3 feature design.
+ * The chat numbers are set in docs/design/features/F3-chat.md → 1: every user
+ * shares the same free AI token quota, so they stay small.
  */
 export const LIMITS = {
   /** Largest CV upload; Vercel Hobby rejects bodies over 4.5 MB before the API runs. */
@@ -12,11 +11,11 @@ export const LIMITS = {
   /** Longest CV text sent to the AI; longer text is cut and marked `truncated`. */
   cvTextMaxChars: 12_000,
   /** Longest follow-up question a user can send. */
-  questionMaxChars: 1_000,
+  questionMaxChars: 500,
   /** Longest single message accepted in the chat history. */
-  historyMessageMaxChars: 4_000,
-  /** Most chat messages (user + assistant) accepted in one request: 10 turns. */
-  historyMaxMessages: 20,
+  historyMessageMaxChars: 2_000,
+  /** Most chat messages (user + assistant) accepted in one request: 5 turns. */
+  historyMaxMessages: 10,
   review: {
     verdictMaxChars: 400,
     pointTitleMaxChars: 60,
