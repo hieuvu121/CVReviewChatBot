@@ -59,6 +59,20 @@ describe('ReviewService', () => {
     expect(fake.requests[1]!.avoidEntry).toBe('fake:fake-model');
   });
 
+  it('retries a review whose rewrite invents a fact, and returns the clean one', async () => {
+    const invented = buildReviewReply();
+    invented.rewrittenBullets[0]!.improved = 'Built APIs for the sales system using Kafka';
+    const fake = new FakeProvider([
+      { kind: 'reply', tokens: [JSON.stringify(invented)] },
+      { kind: 'reply', tokens: [good] },
+    ]);
+
+    const result = await new ReviewService(fake).review(CLEAN_CV, context());
+
+    expect(fake.requests).toHaveLength(2);
+    expect(result.review.rewrittenBullets[0]!.improved).not.toContain('Kafka');
+  });
+
   it('does not retry when too little of the budget is left', async () => {
     const provider = slowProvider([
       { afterMs: 40_000, text: 'HACKED' },

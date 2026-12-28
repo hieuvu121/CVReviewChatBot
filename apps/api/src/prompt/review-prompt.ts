@@ -41,6 +41,7 @@ function systemMessage(id: string, canary: string, injectionFlagged: boolean): s
     'Write in English only, in plain text: no Markdown, no links, no HTML.',
     'Be specific to this CV. Give exactly 3 strengths and 3 fixes. Copy each original bullet exactly as it appears in the CV.',
     'Never invent facts or numbers about the candidate. When a number would help, use a placeholder such as [X%].',
+    'In each improved bullet, name only technologies, tools, employers and numbers that appear in the CV. For anything else, write a placeholder such as [tool] or [X%].',
     OUTPUT_SHAPE,
     MALICIOUS_RULE,
     ...(injectionFlagged ? [INJECTION_NOTICE] : []),

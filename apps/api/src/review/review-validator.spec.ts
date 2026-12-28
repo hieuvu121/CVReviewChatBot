@@ -22,14 +22,24 @@ describe('validateReview', () => {
   it('drops bullet signs the model copied from the CV', () => {
     const reply = buildReviewReply();
     reply.rewrittenBullets[0]!.original = '- Built APIs for the sales system';
-    reply.rewrittenBullets[0]!.improved = '• Built 12 NestJS REST APIs';
+    reply.rewrittenBullets[0]!.improved = '• Built [X] NestJS REST APIs';
 
     const result = validate(reply);
 
     expect(result.ok && result.review.rewrittenBullets[0]).toMatchObject({
       original: 'Built APIs for the sales system',
-      improved: 'Built 12 NestJS REST APIs',
+      improved: 'Built [X] NestJS REST APIs',
     });
+  });
+
+  it.each([
+    ['a technology the CV never names', 'Built APIs for the sales system with Kubernetes'],
+    ['a number the CV does not contain', 'Built APIs that cut order time by 35%'],
+  ])('rejects a rewrite that invents %s', (_name, improved) => {
+    const reply = buildReviewReply();
+    reply.rewrittenBullets[0]!.improved = improved;
+
+    expect(validate(reply)).toEqual({ ok: false, reason: 'invented_fact' });
   });
 
   it('accepts a review wrapped in a json code fence', () => {

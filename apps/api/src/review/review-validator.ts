@@ -4,9 +4,16 @@ import * as z from 'zod';
 import { containsCanary } from '../prompt/canary.js';
 import { isBulletFromCv } from './bullet-match.js';
 import { looksEnglish } from './english-check.js';
+import { inventedTerms } from './fact-check.js';
 
 export type ReviewRejection =
-  'leaked_prompt' | 'malicious_cv' | 'not_json' | 'schema' | 'not_english' | 'invented_bullet';
+  | 'leaked_prompt'
+  | 'malicious_cv'
+  | 'not_json'
+  | 'schema'
+  | 'not_english'
+  | 'invented_bullet'
+  | 'invented_fact';
 
 export type ReviewValidation =
   { ok: true; review: Review } | { ok: false; reason: ReviewRejection };
@@ -75,5 +82,10 @@ export function validateReview(
   if (!review.rewrittenBullets.every((bullet) => isBulletFromCv(bullet.original, context.cvText))) {
     return { ok: false, reason: 'invented_bullet' };
   }
-  return { ok: true, review: withoutBulletSigns(review) };
+  const cleaned = withoutBulletSigns(review);
+  const invented = cleaned.rewrittenBullets.some(
+    (bullet) => inventedTerms(bullet.improved, context.cvText).length > 0,
+  );
+  if (invented) return { ok: false, reason: 'invented_fact' };
+  return { ok: true, review: cleaned };
 }
