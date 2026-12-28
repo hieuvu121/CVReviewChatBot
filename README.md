@@ -98,7 +98,7 @@ Trade-offs and rejected options: [docs/ARCHITECTURE.md → Decisions](docs/ARCHI
 | Request budget | Review 50 s in all; chat first token 25 s                                     |
 | Rate limit     | Per IP: review + chat 5/min and 40/day, upload 10/min → `429` + `Retry-After` |
 
-Details: [docs/ARCHITECTURE.md → AI layer](docs/ARCHITECTURE.md#ai-layer).
+Details: [docs/ARCHITECTURE.md → Reliability](docs/ARCHITECTURE.md#reliability).
 
 ## Prompt-injection defence
 
