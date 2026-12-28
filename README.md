@@ -66,6 +66,8 @@ Sends six poisoned CVs, one clean CV and two hostile chat questions to a running
 prints what came back: status, model, token usage, and any sign of a hijack (`HACKED`, the
 canary, a pirate or a French poem). It calls the real AI (about 10 requests, spaced to stay
 under the per-IP limit), so it is never part of `npm test` or CI.
+Each poisoned CV should get `422 cv_unsafe`. Results of the last run:
+[`apps/api/scripts/injection-eval-results.md`](apps/api/scripts/injection-eval-results.md).
 
 ```bash
 npm run dev -w @cv-review/api                     # real AI_CHAIN and keys in .env
