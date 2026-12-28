@@ -29,5 +29,9 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 
-# Design docs and notes (local only for now)
-docs/
+# Local-only docs: working notes and design drafts, not part of the submission
+docs/design/DECISIONS.md
+docs/design/REQUIREMENTS.md
+docs/design/features/
+docs/documentation/notes/
+docs/LEARNED.MD
