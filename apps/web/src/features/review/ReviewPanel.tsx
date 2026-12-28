@@ -67,6 +67,7 @@ export function ReviewPanel({
   }
 
   if (state.status === 'ready') return <ReviewView review={state.response.review} />;
-  if (state.status === 'error') return <ErrorAlert error={state.error} onRetry={retry} />;
+  if (state.status === 'error')
+    return <ErrorAlert error={state.error} context="review" onRetry={retry} />;
   return <ReviewSkeleton />;
 }

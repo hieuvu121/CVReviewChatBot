@@ -123,12 +123,12 @@ describe('ChatScreen', () => {
     render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
 
     ask('Rewrite my summary');
-    expect(await screen.findByRole('alert')).toHaveTextContent('The AI is busy right now.');
+    expect(await screen.findByText('The AI is busy right now.')).toBeInTheDocument();
     expect(screen.getByText('Rewrite my summary')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('Here is a better summary.')).toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('The AI is busy right now.')).not.toBeInTheDocument();
     expect(screen.getAllByText('Rewrite my summary')).toHaveLength(1);
     const retried = JSON.parse(fetchMock.mock.calls[1]![1]!.body as string) as { question: string };
     expect(retried.question).toBe('Rewrite my summary');

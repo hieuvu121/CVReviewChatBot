@@ -175,22 +175,41 @@ pre {
   cursor: not-allowed;
 }
 
-/* Alerts, shown in context: final errors are red, everything else neutral */
+/* Alerts, shown in context (F7 4): final errors are red, everything else neutral */
 .alert {
-  display: grid;
+  display: flex;
   gap: var(--space-sm);
-  justify-items: start;
+  align-items: flex-start;
   padding: var(--space-md);
   border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  animation: enter 180ms ease-out;
+}
+
+/* The icon is 20 px; this lines it up with the first line of 16 px text. */
+.alert > .icon {
+  margin-top: 0.15rem;
+}
+
+.alert--error {
   border: 1px solid var(--color-danger);
   background: var(--color-danger-bg);
   color: var(--color-danger);
 }
 
-.alert--info {
-  border-color: transparent;
-  background: var(--color-surface-muted);
-  color: var(--color-text);
+.alert__body,
+.alert__text {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+  min-width: 0;
+  flex: 1;
+}
+
+.alert__hint {
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
 }
 
 /* New content: fade in and slide up 8 px, once */

@@ -95,7 +95,7 @@ export function UploadScreen({ onUploaded, focusHeading = false }: UploadScreenP
       </div>
 
       {state.status === 'error' && (
-        <ErrorAlert error={state.error} onRetry={() => start(state.file)} />
+        <ErrorAlert error={state.error} context="upload" onRetry={() => start(state.file)} />
       )}
 
       <p className="notice">
