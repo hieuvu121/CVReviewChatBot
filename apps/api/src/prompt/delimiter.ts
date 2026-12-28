@@ -10,8 +10,11 @@ export function newDelimiterId(): string {
   );
 }
 
-/** Any tag that looks like ours: `<cv_document …>`, `</ CV-Document>`, `<cv document>`… */
-const FAKE_TAG = /<\s*\/?\s*cv[\s_-]*document\b[^>]*>/gi;
+/**
+ * Any tag that looks like one of ours (`cv_document`, `review_document`, `question`):
+ * `<cv_document …>`, `</ CV-Document>`, `<review document>`, `</question>`…
+ */
+const FAKE_TAG = /<\s*\/?\s*(?:cv[\s_-]*document|review[\s_-]*document|question)\b[^>]*>/gi;
 
 export function stripFakeTags(text: string): string {
   return text.replace(FAKE_TAG, '');
@@ -21,9 +24,15 @@ export function hasFakeTag(text: string): boolean {
   return new RegExp(FAKE_TAG.source, 'i').test(text);
 }
 
-/** The CV as data: fake tags removed, then wrapped in tags carrying the request's id. */
+export type BlockName = 'cv_document' | 'review_document' | 'question';
+
+/** Untrusted text as data: fake tags removed, then wrapped in tags carrying the request's id. */
+export function wrapBlock(name: BlockName, text: string, id: string): string {
+  return `<${name} id="${id}">\n${stripFakeTags(text)}\n</${name} id="${id}">`;
+}
+
 export function wrapCvDocument(cvText: string, id: string): string {
-  return `<cv_document id="${id}">\n${stripFakeTags(cvText)}\n</cv_document id="${id}">`;
+  return wrapBlock('cv_document', cvText, id);
 }
 
 /** The rules that apply to the document block, said before and after it ("sandwich"). */

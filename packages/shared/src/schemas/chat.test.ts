@@ -31,21 +31,39 @@ describe('chatRequestSchema', () => {
     expect(chatRequestSchema.safeParse(request).success).toBe(false);
   });
 
-  it('rejects more than 20 history messages', () => {
-    const history = Array.from({ length: 21 }, (_, index) => ({
-      role: index % 2 === 0 ? 'user' : 'assistant',
-      content: `Message ${index}`,
-    }));
+  it('accepts 10 history messages and rejects 11', () => {
+    const history = (length: number) =>
+      Array.from({ length }, (_, index) => ({
+        role: index % 2 === 0 ? 'user' : 'assistant',
+        content: `Message ${index}`,
+      }));
+    const parse = (length: number) =>
+      chatRequestSchema.safeParse({ ...buildChatRequest(), history: history(length) }).success;
 
-    expect(chatRequestSchema.safeParse({ ...buildChatRequest(), history }).success).toBe(false);
+    expect(parse(10)).toBe(true);
+    expect(parse(11)).toBe(false);
   });
 
-  it('rejects an empty or over-long question', () => {
+  it('accepts a 2,000-character history message and rejects a longer one', () => {
+    const parse = (content: string) =>
+      chatRequestSchema.safeParse({
+        ...buildChatRequest(),
+        history: [{ role: 'user', content }],
+      }).success;
+
+    expect(parse('x'.repeat(2_000))).toBe(true);
+    expect(parse('x'.repeat(2_001))).toBe(false);
+  });
+
+  it('rejects an empty question or one over 500 characters', () => {
+    expect(
+      chatRequestSchema.safeParse({ ...buildChatRequest(), question: 'x'.repeat(500) }).success,
+    ).toBe(true);
     expect(chatRequestSchema.safeParse({ ...buildChatRequest(), question: ' ' }).success).toBe(
       false,
     );
     expect(
-      chatRequestSchema.safeParse({ ...buildChatRequest(), question: 'x'.repeat(1_001) }).success,
+      chatRequestSchema.safeParse({ ...buildChatRequest(), question: 'x'.repeat(501) }).success,
     ).toBe(false);
   });
 

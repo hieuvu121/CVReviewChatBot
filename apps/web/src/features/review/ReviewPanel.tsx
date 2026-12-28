@@ -1,4 +1,4 @@
-import type { ApiError, ReviewResponse } from '@cv-review/shared';
+import type { ApiError, Review, ReviewResponse } from '@cv-review/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApiRequestError, UNEXPECTED_ERROR } from '../../api/api-error';
@@ -17,7 +17,14 @@ type ReviewState =
  * Generates the review once per CV and keeps it in the session, so a refresh never calls
  * the AI again (F4 1). Loading, error with Try again, and success states.
  */
-export function ReviewPanel({ cvText }: { cvText: string }) {
+export function ReviewPanel({
+  cvText,
+  onReady,
+}: {
+  cvText: string;
+  /** Called with the review once it is shown, so the chat can use it. */
+  onReady?: (review: Review) => void;
+}) {
   const [state, setState] = useState<ReviewState>(() => {
     const stored = reviewSession.read();
     return stored ? { status: 'ready', response: stored } : { status: 'loading' };
@@ -49,6 +56,10 @@ export function ReviewPanel({ cvText }: { cvText: string }) {
     if (reviewSession.read() === undefined) request();
     return () => controller.current?.abort();
   }, [request]);
+
+  useEffect(() => {
+    if (state.status === 'ready') onReady?.(state.response.review);
+  }, [state, onReady]);
 
   function retry() {
     setState({ status: 'loading' });

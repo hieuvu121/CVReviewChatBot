@@ -1,6 +1,8 @@
 import { cvExtractResponseSchema, reviewResponseSchema } from '@cv-review/shared';
 import type * as z from 'zod';
 
+import { storedChatSchema } from '../features/chat/chat-entries';
+
 /**
  * The session lives in `sessionStorage` (DECISIONS.md → State): it survives a refresh
  * and is gone when the tab closes. Every read is validated, because stored data can be
@@ -81,3 +83,6 @@ export const cvSession = sessionItem('cv', cvExtractResponseSchema);
 
 /** The review of that CV, generated once (F4 1: a refresh never calls the AI again). */
 export const reviewSession = sessionItem('review', reviewResponseSchema);
+
+/** The follow-up chat and the tokens it used (F3-chat.md → 6). */
+export const chatSession = sessionItem('chat', storedChatSchema);

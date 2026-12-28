@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AI_PROVIDER } from './ai-provider.js';
 import { AiModule } from './ai.module.js';
+import { ScriptedFakeProvider } from './dev-fake/scripted-fake-provider.js';
 import { FallbackProvider } from './fallback/fallback-provider.js';
 
 describe('AiModule', () => {
@@ -25,6 +26,31 @@ describe('AiModule', () => {
 
     await expect(Test.createTestingModule({ imports: [AiModule] }).compile()).rejects.toThrow(
       'AI_CHAIN is required',
+    );
+  });
+
+  it('provides the scripted fake AI for AI_CHAIN=fake in development, without keys', async () => {
+    vi.stubEnv('AI_CHAIN', 'fake');
+    vi.stubEnv('GEMINI_API_KEY', undefined);
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('VERCEL_ENV', undefined);
+
+    const moduleRef = await Test.createTestingModule({ imports: [AiModule] }).compile();
+
+    expect(moduleRef.get(AI_PROVIDER)).toBeInstanceOf(ScriptedFakeProvider);
+  });
+
+  it.each([
+    ['NODE_ENV', 'production'],
+    ['VERCEL_ENV', 'production'],
+  ])('refuses AI_CHAIN=fake when %s=%s', async (name, value) => {
+    vi.stubEnv('AI_CHAIN', 'fake');
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('VERCEL_ENV', undefined);
+    vi.stubEnv(name, value);
+
+    await expect(Test.createTestingModule({ imports: [AiModule] }).compile()).rejects.toThrow(
+      'AI_CHAIN=fake is for local development only',
     );
   });
 });
