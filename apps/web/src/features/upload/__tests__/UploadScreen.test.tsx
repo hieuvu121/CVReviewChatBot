@@ -9,7 +9,10 @@ import { UploadScreen } from '../UploadScreen';
 const pdf = new File(['%PDF-1.4'], 'alex-cv.pdf', { type: 'application/pdf' });
 
 function choose(file: File) {
-  fireEvent.change(screen.getByLabelText('Choose a PDF'), { target: { files: [file] } });
+  // "Choose a PDF" before a file is chosen, "Choose another file" while one uploads.
+  fireEvent.change(screen.getByLabelText(/^Choose (a PDF|another file)$/), {
+    target: { files: [file] },
+  });
 }
 
 describe('UploadScreen', () => {
@@ -25,15 +28,26 @@ describe('UploadScreen', () => {
     const onUploaded = vi.fn();
     render(<UploadScreen onUploaded={onUploaded} />);
 
+    expect(screen.getByRole('list', { name: 'What you get' })).toBeInTheDocument();
+
     choose(pdf);
     expect(screen.getByText('alex-cv.pdf')).toBeInTheDocument();
     expect(screen.getByText('8 B')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Starting upload…');
+    expect(screen.queryByRole('list', { name: 'What you get' })).not.toBeInTheDocument();
 
     act(() => FakeXhr.last!.progress(45, 100));
     expect(screen.getByRole('status')).toHaveTextContent('Uploading… 45%');
+    expect(screen.getByRole('progressbar', { name: 'Upload progress' })).toHaveAttribute(
+      'aria-valuenow',
+      '45',
+    );
+    expect(screen.getByText('Upload')).toHaveAttribute('aria-current', 'step');
 
     act(() => FakeXhr.last!.upload.onload?.());
     expect(screen.getByRole('status')).toHaveTextContent('Reading your CV…');
+    expect(screen.getByText('Read')).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByText('✓ Upload')).toBeInTheDocument();
 
     act(() => FakeXhr.last!.respond(200, SAMPLE_CV));
     await waitFor(() => expect(onUploaded).toHaveBeenCalledWith(SAMPLE_CV));
@@ -50,6 +64,7 @@ describe('UploadScreen', () => {
     );
 
     expect(await screen.findByRole('alert')).toHaveTextContent('It may be a scanned image.');
+    expect(screen.getByText(/File → Download → PDF/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Choose a PDF')).toBeEnabled();
   });

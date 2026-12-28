@@ -1,18 +1,15 @@
-import { type DragEvent, useId, useState } from 'react';
+import { type DragEvent, useState } from 'react';
 
+import uploadIcon from '../../assets/icons/upload.svg';
+import { FilePicker } from './FilePicker';
 import './Dropzone.css';
 
 interface DropzoneProps {
-  /** Also called while an upload runs: the new file replaces it. */
   onFile: (file: File) => void;
 }
 
-/**
- * Drag a PDF here, or choose one. The picker is a real file input behind its label,
- * so it works with the keyboard, screen readers and on phones.
- */
+/** Drag a PDF here, or choose one. On touch screens, where nothing can be dragged, it says so. */
 export function Dropzone({ onFile }: DropzoneProps) {
-  const inputId = useId();
   const [dragging, setDragging] = useState(false);
 
   function handleDrag(event: DragEvent<HTMLDivElement>, over: boolean) {
@@ -36,23 +33,19 @@ export function Dropzone({ onFile }: DropzoneProps) {
       onDrop={handleDrop}
       data-testid="dropzone"
     >
-      <p className="dropzone__title">Drop your CV here</p>
+      <span className="dropzone__icon">
+        <img className="icon" src={uploadIcon} width={20} height={20} alt="" />
+      </span>
+      {dragging ? (
+        <p className="dropzone__title">Drop to upload</p>
+      ) : (
+        <>
+          <p className="dropzone__title dropzone__title--pointer">Drag your CV here, or</p>
+          <p className="dropzone__title dropzone__title--touch">Upload your CV</p>
+          <FilePicker label="Choose a PDF" variant="primary" onFile={onFile} />
+        </>
+      )}
       <p className="dropzone__hint">PDF, up to 4 MB</p>
-      <input
-        id={inputId}
-        className="visually-hidden dropzone__input"
-        type="file"
-        accept="application/pdf,.pdf"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          // Cleared so choosing the same file again still fires a change.
-          event.target.value = '';
-          if (file) onFile(file);
-        }}
-      />
-      <label htmlFor={inputId} className="button dropzone__button">
-        Choose a PDF
-      </label>
     </div>
   );
 }
