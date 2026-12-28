@@ -92,6 +92,24 @@ describe('ReviewPanel', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
   });
 
+  it('shows a document that is not a CV as a final error, without Try again', async () => {
+    fetchMock.mockResolvedValue(
+      errorResponse(422, {
+        type: 'not_a_cv',
+        message: "This file doesn't look like a CV, so we didn't review it.",
+        retryable: false,
+      }),
+    );
+
+    render(<ReviewPanel cvText="Invoice 2026-114. Total due: 120 USD." />);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent("This file doesn't look like a CV");
+    expect(alert).toHaveTextContent('Press Start over to upload your CV.');
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    expect(reviewSession.read()).toBeUndefined();
+  });
+
   it('cancels the request when it goes away', () => {
     fetchMock.mockReturnValue(new Promise(() => undefined));
     const { unmount } = render(<ReviewPanel cvText="Alex Example CV" />);
