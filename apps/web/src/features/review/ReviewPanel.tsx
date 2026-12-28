@@ -20,10 +20,13 @@ type ReviewState =
 export function ReviewPanel({
   cvText,
   onReady,
+  onFinalError,
 }: {
   cvText: string;
   /** Called with the review once it is shown, so the chat can use it. */
   onReady?: (review: Review) => void;
+  /** Called when the review failed for good (no Try again), so the chat can say why it is closed. */
+  onFinalError?: () => void;
 }) {
   const [state, setState] = useState<ReviewState>(() => {
     const stored = reviewSession.read();
@@ -59,7 +62,8 @@ export function ReviewPanel({
 
   useEffect(() => {
     if (state.status === 'ready') onReady?.(state.response.review);
-  }, [state, onReady]);
+    if (state.status === 'error' && !state.error.retryable) onFinalError?.();
+  }, [state, onReady, onFinalError]);
 
   function retry() {
     setState({ status: 'loading' });
