@@ -3,12 +3,8 @@ import { Injectable } from '@nestjs/common';
 
 import { AppError } from '../common/errors/app-error.js';
 import { CV_LIMITS } from './cv-limits.js';
-import {
-  cleanCvText,
-  cleanFileName,
-  countVisibleCharacters,
-  isLikelyNonEnglish,
-} from './cv-text.js';
+import { looksEnglish } from '../review/english-check.js';
+import { cleanCvText, cleanFileName, countVisibleCharacters } from './cv-text.js';
 import { PdfUnreadableError, readPdfText } from './pdf-text.js';
 
 /** User-facing messages (docs/design/features/F1-upload.md → 2). */
@@ -65,7 +61,8 @@ export class CvExtractService {
       cvText,
       charCount: text.length,
       truncated: cvText.length < text.length || pdf.pagesRead < pdf.pageCount,
-      likelyNonEnglish: isLikelyNonEnglish(text),
+      // Same check as the review's output: letters outside A–Z, or mostly foreign function words.
+      likelyNonEnglish: !looksEnglish(text),
     };
   }
 }
