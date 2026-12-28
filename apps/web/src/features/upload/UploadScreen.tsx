@@ -16,14 +16,21 @@ type UploadState =
 
 interface UploadScreenProps {
   onUploaded: (cv: CvExtractResponse) => void;
+  /** After Start over: move the focus to the heading, so keyboard users know where they are. */
+  focusHeading?: boolean;
 }
 
 /** F1: choose a PDF, see it upload and get read, or see exactly what went wrong. */
-export function UploadScreen({ onUploaded }: UploadScreenProps) {
+export function UploadScreen({ onUploaded, focusHeading = false }: UploadScreenProps) {
   const [state, setState] = useState<UploadState>({ status: 'idle' });
   const controller = useRef<AbortController | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
+
+  useEffect(() => {
+    if (focusHeading) heading.current?.focus();
+  }, [focusHeading]);
 
   /** A new file always replaces the one before: its upload, if still running, is cancelled. */
   function start(file: File) {
@@ -60,7 +67,7 @@ export function UploadScreen({ onUploaded }: UploadScreenProps) {
 
   return (
     <section className="card upload" aria-labelledby="upload-title">
-      <h2 id="upload-title" className="upload__title">
+      <h2 id="upload-title" className="upload__title" ref={heading} tabIndex={-1}>
         Upload your CV
       </h2>
       <Dropzone onFile={start} />

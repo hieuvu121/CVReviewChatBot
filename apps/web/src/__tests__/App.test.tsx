@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App';
-import { cvSession } from '../session/session-store';
+import { chatSession, cvSession, reviewSession } from '../session/session-store';
+import { SAMPLE_REVIEW } from '../test/sample-review';
 import { FakeXhr } from '../test/fake-xhr';
 import { SAMPLE_CV } from '../test/sample-cv';
 
@@ -51,5 +52,30 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Upload your CV' })).toBeInTheDocument();
     expect(cvSession.read()).toBeUndefined();
+  });
+
+  it('Start over deletes the CV, the review and the chat, and focuses the upload heading', () => {
+    cvSession.write(SAMPLE_CV);
+    reviewSession.write(SAMPLE_REVIEW);
+    chatSession.write({
+      entries: [{ id: '1', role: 'user', content: 'How can I improve my summary?' }],
+      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+    });
+    sessionStorage.setItem('other-app', 'kept');
+    render(<App />);
+    expect(screen.getByText(/this chat stay in this browser tab only/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+
+    const ours = Object.keys(sessionStorage).filter((key) => key.startsWith('cv-review:'));
+    expect(ours).toEqual([]);
+    expect(sessionStorage.getItem('other-app')).toBe('kept');
+    expect(screen.getByRole('heading', { name: 'Upload your CV' })).toHaveFocus();
+  });
+
+  it('does not move the focus on a normal first visit', () => {
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Upload your CV' })).not.toHaveFocus();
   });
 });
