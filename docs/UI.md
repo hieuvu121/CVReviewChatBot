@@ -1,63 +1,73 @@
 # UI
 
-Look: a recruiter's marked-up paper — warm paper, dark ink, a red editing pen.
-Tokens: `apps/web/src/global.css`. Figma: TBD.
+Look: calm and clinical. White and pale grey-green surfaces, dark green-black text and one teal
+accent. Tokens are in `apps/web/src/global.css`. Figma file: "CV Feedback – UI (Teal)". Its
+pages are Foundations (tokens), Components (parts) and Screens (33 states).
 
 ## Colour tokens
 
 | Token | Value | Use | Contrast (WCAG) |
 | --- | --- | --- | --- |
-| `--paper` | `#f6f1e7` | Page background | — |
-| `--card` | `#fffdf8` | Cards, composer | — |
-| `--ink` | `#1f1b16` | Body text | 15.21:1 on paper, 16.84:1 on card |
-| `--ink-soft` | `#5a5146` | Secondary text | 6.91:1 on paper, 7.65:1 on card |
-| `--pen` | `#a8261b` | Accent, primary button, titles | 6.31:1 on paper; white on pen 7.10:1 |
-| `--pen-dark` | `#7f1c14` | Hover, error text | 8.17:1 on `--pen-wash`; white on it 10.10:1 |
-| `--pen-wash` | `#f7e3dc` | Error and fix backgrounds | ink on it 13.84:1 |
-| `--ok` / `--ok-wash` | `#2f6b3a` / `#e3efe2` | Strength markers | 5.39:1 |
-| `--focus` | `#1d4ed8` | 3 px focus outline | 5.95:1 on paper (≥ 3:1 needed) |
-| `--rule` | `#d9cfbf` | Borders only, never text | 1.52:1 (decorative) |
+| `--color-bg` / `--color-surface` | `#ffffff` | Chat page, cards | — |
+| `--color-bg-subtle` | `#f8faf9` | Upload page, bullet rows | — |
+| `--color-surface-muted` | `#f1f5f4` | Info notes, disabled fields, skeleton | — |
+| `--color-text` | `#0f1f1c` | Body text | 17.03:1 on white, 16.25:1 on bg-subtle |
+| `--color-text-secondary` | `#4b5e5a` | Secondary text | 6.89:1 on white, 6.27:1 on surface-muted |
+| `--color-accent` | `#0f766e` | Primary button, links, icons | 5.47:1 on white; white on it 5.47:1 |
+| `--color-accent-hover` | `#115e59` | Hover, text on tint | 6.71:1 on accent-tint |
+| `--color-accent-tint` | `#e6f4f1` | Question bubbles, number badges | — |
+| `--color-danger` / `--color-danger-bg` | `#b42318` / `#fef3f2` | Final errors, counter over the limit | 6.05:1 on danger-bg, 6.57:1 on white |
+| `--color-focus` | `#2563eb` | 2 px focus outline, 2 px offset | 5.17:1 on white (≥ 3:1 needed) |
+| `--color-border-strong` | `#6b7c78` | Field borders | 4.39:1 on white (≥ 3:1 needed) |
+| `--color-border` | `#e2e8e6` | Card borders only, never text | 1.24:1 (decorative) |
 
-All text pairs pass 4.5:1. Ratios computed with the WCAG 2.x relative-luminance formula.
+All text pairs pass 4.5:1. Ratios are computed with the WCAG 2.x relative-luminance formula.
 
 ## Typography
 
-| Role | Font | Size |
+| Role | Font | Size / weight / line height |
 | --- | --- | --- |
-| Headings | `--font-display`: Iowan Old Style, Palatino, Georgia (system serif) | `--text-xl` 1.44 rem, `--text-2xl` clamp 1.7–2.5 rem |
-| Body, UI | `--font-body`: system-ui stack | `--text-md` 1 rem, `--text-sm` 0.875 rem |
+| Display (upload title) | IBM Plex Sans | 28 px (24 px on a phone) / 600 / 1.3 |
+| Title, review verdict | IBM Plex Sans | 20 px / 600 or 400 / 1.4–1.5 |
+| Body | IBM Plex Sans | 16 px / 400 / 1.6 |
+| Small, caption | IBM Plex Sans | 14 px, 13 px |
+| Code in replies | IBM Plex Mono | 14 px |
 
-No web fonts are downloaded.
+Fonts are self-hosted from `apps/web/src/assets/fonts/` under the SIL Open Font License, so no
+font CDN sees the user's IP address. Icons are the Figma SVGs in `apps/web/src/assets/icons/`.
 
 ## Layout
 
 | Rule | Value |
 | --- | --- |
 | Widths | 360 px phone to wide desktop; never horizontal scroll |
-| Content column | `min(100%, 46rem)`; one breakpoint at 40 rem |
-| Chat | Full-height grid (top bar, conversation, composer); only the conversation scrolls |
-| Messages | User bubbles `max-width: min(85%, 34rem)` |
-| Spacing | `--space-1`…`--space-7` (0.25–3 rem) |
-| Touch targets | `--touch` 44 px minimum |
+| Columns | Upload 640 px, chat 720 px, centred |
+| Chat | Full-height grid (56 px top bar, conversation, composer); only the conversation scrolls |
+| Top bar | The file name and "Stays in this tab" show only from 48 rem |
+| Messages | Question bubbles `max-width: min(85%, 35rem)`; replies are full width, without a bubble |
+| Spacing | `--space-xs`…`--space-2xl` (4, 8, 16, 24, 32, 48 px) |
+| Shape | Radius 8 / 12 px / full; touch targets at least 44 px |
 
 ## Motion
 
 | Element | Motion |
 | --- | --- |
-| Typing indicator | Three dots, 1.2 s loop |
-| Review skeleton | Sweep, 1.4 s loop |
-| Buttons, dropzone | 150 ms colour / border transitions |
+| Screens, alerts | Fade in with an 8 px rise: 250 ms for a screen, 180 ms for a new message |
+| Typing dots | Three dots, 1.2 s loop with a 0.15 s stagger |
+| Review skeleton | Pulse, 1.4 s loop |
 | Reduced motion | `prefers-reduced-motion: reduce` turns all of it off |
 
 ## States
 
 | View | States |
 | --- | --- |
-| Upload | idle, drag-over, uploading (percent), reading, error with message |
-| Review | loading (skeleton), ready, error with Try again |
-| Chat reply | streaming (typing indicator, then text), complete, stopped, truncated ("Ask to continue"), interrupted, failed (error + Try again) |
-| Composer | disabled until the review is ready, counter from 80 % of 500 chars, Stop while streaming |
-| Errors | `rate_limited`, `ai_unavailable` with a "try again in about N" hint, `cv_unsafe`, upload errors |
+| Upload | empty (different wording for pointer and touch), drag-over, busy (steps Upload → Read → Review, progress bar), error by kind |
+| Review | skeleton, ready, error with Try again |
+| Review order | Verdict, Fix these first, Rewritten bullet points (with Copy), What already works (collapsed on a phone) |
+| Chat reply | typing dots, streaming, complete, stopped, cut off ("ask to continue"), cut short by a reload, failed |
+| Composer | closed until the review is ready, or until tomorrow after the daily limit; counter from 400 of 500 characters; round Send / Stop button |
+| Errors | One alert with five kinds: error (red, `role=alert`), offline, wait (countdown on Try again), daily limit, temporary; each with a hint |
+| Start over | Native modal dialog; focus starts on Cancel; Escape or Cancel gives the focus back |
 
-Keyboard: Enter sends, Shift+Enter adds a line, Escape stops a reply; every control shows a
-visible focus ring. Checked with Playwright at 360 px and 1280 px.
+Keyboard: Enter sends, Shift+Enter adds a line, Escape stops a reply. Every control shows a
+visible focus ring. Checked with Playwright at 360 px (touch) and 1280 px.
