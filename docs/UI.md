@@ -65,7 +65,7 @@ font CDN sees the user's IP address. Icons are the Figma SVGs in `apps/web/src/a
 | Review | skeleton, ready, error with Try again |
 | Review order | Verdict, Fix these first, Rewritten bullet points (with Copy), What already works (collapsed on a phone) |
 | Chat reply | typing dots, streaming, complete, stopped, cut off ("ask to continue"), cut short by a reload, failed |
-| Composer | closed until the review is ready, or until tomorrow after the daily limit; counter from 400 of 500 characters; round Send / Stop button |
+| Composer | closed until the review is ready, for good after a final review error (`cv_unsafe`, `not_a_cv`), or until tomorrow after the daily limit, with a one-line reason; counter from 400 of 500 characters; round Send / Stop button |
 | Errors | One alert with five kinds: error (red, `role=alert`), offline, wait (countdown on Try again), daily limit, temporary; each with a hint |
 | Start over | Native modal dialog; focus starts on Cancel; Escape or Cancel gives the focus back |
 

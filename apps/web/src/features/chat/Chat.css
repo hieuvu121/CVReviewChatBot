@@ -350,6 +350,10 @@
 
 .composer textarea::placeholder {
   color: var(--color-text-secondary);
+  /* One line: on a very narrow screen it ends in "…" instead of being cut in half. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .composer textarea:disabled {

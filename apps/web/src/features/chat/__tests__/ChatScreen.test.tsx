@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { reviewSession } from '../../../session/session-store';
@@ -151,6 +151,36 @@ describe('ChatScreen', () => {
     expect(screen.getAllByText('Rewrite my summary')).toHaveLength(1);
     const retried = JSON.parse(fetchMock.mock.calls[1]![1]!.body as string) as { question: string };
     expect(retried.question).toBe('Rewrite my summary');
+  });
+
+  it('keeps the composer closed and says why when the review failed for good', async () => {
+    const notCv = {
+      type: 'not_a_cv',
+      message: "This file doesn't look like a CV.",
+      retryable: false,
+    };
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: notCv }), { status: 422 }),
+    );
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
+
+    expect(await screen.findByText("This file doesn't look like a CV.")).toBeInTheDocument();
+    const field = screen.getByLabelText('Ask about your CV');
+    expect(field).toBeDisabled();
+    // The reason changes one render after the error appears.
+    await waitFor(() => expect(field).toHaveAttribute('placeholder', 'Start over to upload a CV'));
+  });
+
+  it('keeps the usual reason while a failed review can still be tried again', async () => {
+    const busy = { type: 'ai_unavailable', message: 'The AI is busy right now.', retryable: true };
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: busy }), { status: 503 }));
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
+
+    expect(await screen.findByText('The AI is busy right now.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Ask about your CV')).toHaveAttribute(
+      'placeholder',
+      'Chat opens after your review',
+    );
   });
 
   it('closes the composer until tomorrow once the daily limit is reached', async () => {

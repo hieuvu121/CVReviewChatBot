@@ -91,7 +91,7 @@ describe('Composer', () => {
     const { field, sendButton } = setup({ enabled: false });
 
     expect(field).toBeDisabled();
-    expect(field).toHaveAttribute('placeholder', 'The chat opens when your review is ready');
+    expect(field).toHaveAttribute('placeholder', 'Chat opens after your review');
     expect(sendButton).toBeDisabled();
   });
 

@@ -26,7 +26,7 @@ interface ComposerProps {
  */
 export function Composer({
   enabled,
-  closedReason = 'The chat opens when your review is ready',
+  closedReason = 'Chat opens after your review',
   busy,
   onSend,
   onStop,

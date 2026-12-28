@@ -1,5 +1,5 @@
 import type { CvExtractResponse, Review } from '@cv-review/shared';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import arrowDownIcon from '../../assets/icons/arrow-down.svg';
 import { alertContent } from '../../components/alert-content';
@@ -34,6 +34,13 @@ function reachedDailyLimit(entries: ChatEntry[]): boolean {
   return alertContent(last.error, 'chat').kind === 'daily-limit';
 }
 
+/** Why the composer is closed, short enough for one line on a 360 px phone (F7 6). */
+function closedReason(dailyLimit: boolean, reviewFailed: boolean): string | undefined {
+  if (dailyLimit) return 'You can ask again tomorrow';
+  if (reviewFailed) return 'Start over to upload a CV';
+  return undefined;
+}
+
 interface ChatScreenProps {
   cv: CvExtractResponse;
   onStartOver: () => void;
@@ -45,6 +52,8 @@ interface ChatScreenProps {
  */
 export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
   const [review, setReview] = useState<Review | undefined>(undefined);
+  const [reviewFailed, setReviewFailed] = useState(false);
+  const markReviewFailed = useCallback(() => setReviewFailed(true), []);
   const chat = useChat({ cvText: cv.cvText, review });
   const dailyLimit = reachedDailyLimit(chat.entries);
   const {
@@ -69,7 +78,7 @@ export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
       <main className="conversation" ref={conversationRef} onScroll={onScroll}>
         <div className="conversation__column">
           <CvSummary cv={cv} />
-          <ReviewPanel cvText={cv.cvText} onReady={setReview} />
+          <ReviewPanel cvText={cv.cvText} onReady={setReview} onFinalError={markReviewFailed} />
           {review && chat.entries.length === 0 && (
             <SuggestedQuestions
               questions={review.suggestedQuestions ?? []}
@@ -89,7 +98,7 @@ export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
         )}
         <Composer
           enabled={review !== undefined && !dailyLimit}
-          closedReason={dailyLimit ? 'You can ask again tomorrow' : undefined}
+          closedReason={closedReason(dailyLimit, reviewFailed)}
           busy={chat.isStreaming}
           onSend={send}
           onStop={chat.stop}
