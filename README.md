@@ -47,19 +47,24 @@ flowchart LR
   F --> R4[Retrying: OpenRouter]
 ```
 
-- Stateless API: the browser sends the CV text, review and history with each request.
-- The review is one JSON call, validated with Zod; the chat streams over SSE.
-- All providers share one OpenAI-compatible adapter; order and models come from `AI_CHAIN`.
-- Details and sequence diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); API contract:
-  [docs/design/API.md](docs/design/API.md); UI tokens: [docs/UI.md](docs/UI.md).
+Stateless API; the browser keeps the session. Flows and sequence diagrams:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); API contract: [docs/design/API.md](docs/design/API.md).
 
 ## Repo structure
 
-| Path              | Contents                                                                 |
-| ----------------- | ------------------------------------------------------------------------ |
-| `apps/web`        | React 19 + Vite UI: upload, review cards, streamed chat                  |
-| `apps/api`        | NestJS 12 API: PDF extraction, prompts, AI chain, validation, rate limit |
-| `packages/shared` | Zod schemas, error types and limits used by both apps                    |
+| Path                                        | Contents                                                                                     |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `apps/web/src/features/`                    | `upload`, `review`, `chat` screens and their logic                                           |
+| `apps/web/src/session/`                     | `sessionStorage` store for the CV, review and chat                                           |
+| `apps/api/src/cv/`                          | PDF checks and text extraction                                                               |
+| `apps/api/src/review/`, `src/chat/`         | Review and streamed chat services, output validation                                         |
+| `apps/api/src/prompt/`                      | Prompt builders, delimiters, canary                                                          |
+| `apps/api/src/ai/`                          | Provider adapter, retry, fallback, deadlines, fake AI                                        |
+| `apps/api/src/rate-limit/`, `src/security/` | Per-IP limits, injection pattern detector                                                    |
+| `apps/api/test/`                            | Integration tests (fake AI provider)                                                         |
+| `apps/api/scripts/`                         | Manual live eval (`injection-eval.ts`)                                                       |
+| `packages/shared/`                          | Zod schemas, `LIMITS`, error types used by both apps                                         |
+| `docs/`                                     | [Index](docs/README.md): architecture, API, security, UI, eval results, AI usage, next steps |
 
 ## Requirements map
 
@@ -90,42 +95,22 @@ Trade-offs and rejected options: [docs/ARCHITECTURE.md → Decisions](docs/ARCHI
 
 ## Reliability
 
-| Mechanism      | Setting                                                                       |
-| -------------- | ----------------------------------------------------------------------------- |
-| Timeouts       | Review 25 s per attempt; chat first chunk 12 s, gap 10 s, whole reply 60 s    |
-| Retry          | 1 retry per provider, 1 s backoff + jitter, at most 10 s per provider         |
-| Fallback       | Next `AI_CHAIN` entry; chat only before the first token                       |
-| Request budget | Review 50 s in all; chat first token 25 s                                     |
-| Rate limit     | Per IP: review + chat 5/min and 40/day, upload 10/min → `429` + `Retry-After` |
-
-Details: [docs/ARCHITECTURE.md → Reliability](docs/ARCHITECTURE.md#reliability).
+Every AI call has a timeout, one retry with backoff, then falls back along `AI_CHAIN`;
+per-IP rate limits protect the free quota. Numbers, flows and the error mapping:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#reliability).
 
 ## Prompt-injection defence
 
-| Layer             | What it does                                                                    |
-| ----------------- | ------------------------------------------------------------------------------- |
-| Delimiters        | CV in `<cv_document id=random>`; look-alike tags removed                        |
-| Sandwich rules    | Rules in the system prompt, data rules repeated after the data                  |
-| Malicious verdict | Model replies `{"malicious": true}` → `422 cv_unsafe`, no retry                 |
-| Output checks     | Schema, English, bullets from the CV, no invented tools or numbers              |
-| Canary            | Random code in the prompt; output with it is blocked (chat holds back 16 chars) |
-| Least privilege   | No tools, no data, no secrets in the prompt                                     |
-| Safe rendering    | No HTML, no images loaded, http(s)/mailto links only                            |
-
-Live eval: 6/6 poisoned CVs → `cv_unsafe`; off-topic chat 5/5 refused on Gemini and on Groq
-([docs/eval-results.md](docs/eval-results.md)). Details: [docs/SECURITY.md](docs/SECURITY.md).
+Layered: delimited data, repeated rules, a `cv_unsafe` verdict for malicious CVs, output
+validation, a canary, no tools, safe rendering. Live eval: 6/6 poisoned CVs → `cv_unsafe`,
+off-topic chat 5/5 refused on Gemini and Groq. Details: [docs/SECURITY.md](docs/SECURITY.md),
+results: [docs/eval-results.md](docs/eval-results.md).
 
 ## Data and privacy
 
-| Data                  | Where                                                  | Kept until               |
-| --------------------- | ------------------------------------------------------ | ------------------------ |
-| CV text, review, chat | Browser `sessionStorage` (this tab only)               | Tab closed or Start over |
-| Uploaded PDF          | API memory during the request                          | The response is sent     |
-| Logs                  | Method, path, status, duration, request id, error type | Platform retention       |
-
-Logs never contain CV text, file names, questions or replies
-(`test/no-user-data-in-logs.e2e-spec.ts`). The client IP is used in memory for the rate limit
-only and never logged (`apps/api/src/rate-limit/client-ip.ts`).
+The CV, review and chat live only in the browser tab (`sessionStorage`) and are deleted on
+Start over or when the tab closes; the server stores nothing and never logs CV or chat text.
+Details: [docs/SECURITY.md](docs/SECURITY.md#logging-and-privacy).
 
 ## Tests and CI/CD
 
