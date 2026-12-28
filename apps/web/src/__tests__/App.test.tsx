@@ -25,7 +25,9 @@ describe('App', () => {
   it('starts on the upload screen and tells how long the CV is kept', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Upload your CV' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Get clear feedback on your CV' }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/stays in this browser tab only/)).toBeInTheDocument();
   });
 
@@ -50,7 +52,9 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
 
-    expect(screen.getByRole('heading', { name: 'Upload your CV' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Get clear feedback on your CV' }),
+    ).toBeInTheDocument();
     expect(cvSession.read()).toBeUndefined();
   });
 
@@ -70,12 +74,14 @@ describe('App', () => {
     const ours = Object.keys(sessionStorage).filter((key) => key.startsWith('cv-review:'));
     expect(ours).toEqual([]);
     expect(sessionStorage.getItem('other-app')).toBe('kept');
-    expect(screen.getByRole('heading', { name: 'Upload your CV' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Get clear feedback on your CV' })).toHaveFocus();
   });
 
   it('does not move the focus on a normal first visit', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Upload your CV' })).not.toHaveFocus();
+    expect(
+      screen.getByRole('heading', { name: 'Get clear feedback on your CV' }),
+    ).not.toHaveFocus();
   });
 });

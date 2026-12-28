@@ -22,6 +22,7 @@ describe('Dropzone', () => {
 
     fireEvent.dragEnter(zone, { dataTransfer: { files: [] } });
     expect(zone).toHaveClass('dropzone--active');
+    expect(screen.getByText('Drop to upload')).toBeInTheDocument();
 
     const drop = createEvent.drop(zone);
     Object.defineProperty(drop, 'dataTransfer', { value: { files: [pdf] } });

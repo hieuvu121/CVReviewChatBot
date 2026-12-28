@@ -1,40 +1,91 @@
+/* Upload screen (F7 3): a calm page on bg-subtle, so the white dropzone stands out. */
+.upload-page {
+  min-height: 100dvh;
+  background: var(--color-bg-subtle);
+  animation: enter 250ms ease-out;
+}
+
+.upload-page__header {
+  width: min(100%, calc(40rem + 2 * var(--space-md)));
+  margin: 0 auto;
+  padding: var(--space-md);
+}
+
 .upload {
+  width: min(100%, calc(40rem + 2 * var(--space-md)));
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-md) var(--space-2xl);
   display: grid;
   gap: var(--space-md);
 }
 
+.upload__intro {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
 .upload__title {
-  font-size: var(--text-title);
+  font-size: 1.5rem;
+  line-height: 1.3;
 }
 
-.upload__file {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm) var(--space-sm);
-  align-items: baseline;
-}
-
-.upload__file-name {
-  font-weight: 600;
-  min-width: 0;
-}
-
-.upload__file-size {
+.upload__lede {
   color: var(--color-text-secondary);
-  font-size: var(--text-small);
 }
 
-.upload__progress {
+@media (min-width: 48rem) {
+  .upload {
+    padding-top: var(--space-2xl);
+  }
+
+  .upload__title {
+    font-size: var(--text-display);
+  }
+}
+
+/* "What you get": a row on desktop, a column on a phone */
+.upload-preview {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   gap: var(--space-sm);
 }
 
-.upload__progress:empty {
-  display: none;
+@media (min-width: 40rem) {
+  .upload-preview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
 }
 
-.upload__progress progress {
-  width: 100%;
-  height: 0.5rem;
-  accent-color: var(--color-accent);
+.upload-preview__item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.upload-preview__title {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.upload-preview__detail {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.upload__notice {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: flex-start;
+}
+
+.upload__notice > .icon {
+  margin-top: 0.15rem;
 }

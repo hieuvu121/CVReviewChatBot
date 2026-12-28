@@ -1,38 +1,160 @@
+/* Dropzone: dashed control border; drag-over turns it teal (F7 3) */
 .dropzone {
   display: grid;
   justify-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xl) var(--space-md);
-  border: 2px dashed var(--color-text-secondary);
-  border-radius: var(--radius-sm);
-  background:
-    repeating-linear-gradient(180deg, transparent 0 27px, var(--color-border) 27px 28px),
-    var(--color-surface);
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-lg);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   text-align: center;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    background-color var(--duration-hover) ease,
+    border-color var(--duration-hover) ease;
 }
 
 .dropzone--active {
-  border-color: var(--color-accent);
-  border-style: solid;
-  background-color: var(--color-accent-tint);
+  border: 2px dashed var(--color-accent);
+  padding: calc(var(--space-xl) - 1px) calc(var(--space-lg) - 1px);
+  background: var(--color-accent-tint);
+}
+
+/* Leaving a child is not leaving the zone. */
+.dropzone--active > * {
+  pointer-events: none;
+}
+
+.dropzone__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-tint);
+}
+
+.dropzone--active .dropzone__icon {
+  background: var(--color-surface);
 }
 
 .dropzone__title {
-  font-family: var(--font-sans);
-  font-size: var(--text-title);
+  font-weight: 600;
+  margin-bottom: calc(-1 * var(--space-sm));
+}
+
+/* Touch screens cannot drag a file in, so they get their own title. */
+.dropzone__title--touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .dropzone__title--pointer {
+    display: none;
+  }
+
+  .dropzone__title--touch {
+    display: block;
+  }
 }
 
 .dropzone__hint {
-  color: var(--color-text-secondary);
   font-size: var(--text-small);
-  margin-bottom: var(--space-sm);
+  color: var(--color-text-secondary);
 }
 
 /* The hidden input keeps focus; its label shows it. */
-.dropzone__input:focus-visible + .dropzone__button {
+.file-picker__input:focus-visible + .file-picker__button {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* The file being uploaded and read */
+.upload-progress {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.upload-progress__file {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  width: 100%;
+}
+
+.upload-progress__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-tint);
+}
+
+.upload-progress__name {
+  display: grid;
+  min-width: 0;
+}
+
+.upload-progress__file-name {
+  font-weight: 600;
+}
+
+.upload-progress__file-size,
+.upload-progress__status {
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.upload-progress__status {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-top: calc(-1 * var(--space-sm));
+}
+
+.upload-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.upload-steps__step {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.upload-steps__step--reached {
+  color: var(--color-accent-hover);
+}
+
+.upload-steps__step[aria-current='step'] {
+  font-weight: 600;
+}
+
+.upload-progress__bar {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.upload-progress__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: width var(--duration-hover) linear;
 }
