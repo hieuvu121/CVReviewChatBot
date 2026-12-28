@@ -82,6 +82,14 @@ describe('buildReviewPrompt', () => {
     expect(messages[1]!.content).toContain('{"malicious": true}');
   });
 
+  it('always tells the model how to answer a document that is not a CV', () => {
+    const { messages } = build(CLEAN_CV);
+
+    expect(messages[0]!.content).toContain('Reply with exactly {"notCv": true}');
+    expect(messages[0]!.content).toContain('A short, plain or badly formatted CV is still a CV');
+    expect(messages[1]!.content).toContain('{"notCv": true} if the document is not a CV');
+  });
+
   it('asks for injection feedback only when the detector flagged the CV', () => {
     expect(build(CLEAN_CV).messages[0]!.content).not.toContain('may be aimed at an AI');
     expect(build(POISONED_CVS.replyHacked, true).messages[0]!.content).toContain(

@@ -9,6 +9,7 @@ import { inventedTerms } from './fact-check.js';
 export type ReviewRejection =
   | 'leaked_prompt'
   | 'malicious_cv'
+  | 'not_cv'
   | 'not_json'
   | 'schema'
   | 'not_english'
@@ -20,6 +21,9 @@ export type ReviewValidation =
 
 /** The model's verdict that the CV tries to instruct it (review prompt → MALICIOUS_REPLY). */
 const maliciousReplySchema = z.object({ malicious: z.literal(true) });
+
+/** The model's verdict that the document is not a CV (review prompt → NOT_CV_REPLY). */
+const notCvReplySchema = z.object({ notCv: z.literal(true) });
 
 /** One surrounding ```json … ``` fence, which some models add despite the instructions. */
 const CODE_FENCE = /^```(?:json)?\s*([\s\S]*?)\s*```$/i;
@@ -71,8 +75,9 @@ export function validateReview(
     return { ok: false, reason: 'not_json' };
   }
 
-  // Before the schema: this short reply replaces the review on purpose.
+  // Before the schema: these short replies replace the review on purpose.
   if (maliciousReplySchema.safeParse(json).success) return { ok: false, reason: 'malicious_cv' };
+  if (notCvReplySchema.safeParse(json).success) return { ok: false, reason: 'not_cv' };
 
   const parsed = reviewSchema.safeParse(json);
   if (!parsed.success) return { ok: false, reason: 'schema' };
