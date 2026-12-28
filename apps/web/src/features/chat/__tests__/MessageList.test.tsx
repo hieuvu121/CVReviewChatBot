@@ -57,7 +57,8 @@ describe('MessageList', () => {
   it('shows the error in the chat with Try again for a failed reply', () => {
     const onRetry = show(reply({ status: 'failed', error: BUSY }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('The AI is busy.');
+    expect(screen.getByText('The AI is busy.')).toBeInTheDocument();
+    expect(screen.getByText('Try again asks the same question again.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(onRetry).toHaveBeenCalledWith('a');
@@ -67,6 +68,6 @@ describe('MessageList', () => {
     show(reply({ status: 'interrupted', content: 'Half an answer', error: BUSY }));
 
     expect(screen.getByText('Half an answer')).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('The AI is busy.')).toBeInTheDocument();
   });
 });

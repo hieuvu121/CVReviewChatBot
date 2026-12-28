@@ -8,9 +8,10 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** No response at all: the connection, not our server (shown as "offline", F7 4). */
 export const NETWORK_ERROR: ApiError = {
   type: 'internal',
-  message: 'The request did not go through. Check your connection and try again.',
+  message: 'You seem to be offline. Check your connection and try again.',
   retryable: true,
 };
 

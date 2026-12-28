@@ -58,7 +58,8 @@ describe('ReviewPanel', () => {
       .mockResolvedValueOnce(Response.json(SAMPLE_REVIEW));
     render(<ReviewPanel cvText="Alex Example CV" />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('The AI is busy right now.');
+    expect(await screen.findByText('The AI is busy right now.')).toBeInTheDocument();
+    expect(screen.getByText('Your CV is kept. Try again in a moment.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText(SAMPLE_REVIEW.review.verdict)).toBeInTheDocument();
@@ -78,7 +79,8 @@ describe('ReviewPanel', () => {
 
     render(<ReviewPanel cvText="Alex Example CV" />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('try again in about 2 hours');
+    expect(await screen.findByText('You can try again in about 2 hours.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Try again/ })).not.toBeInTheDocument();
   });
 
   it('shows a connection error when the request does not go through', async () => {
@@ -86,7 +88,8 @@ describe('ReviewPanel', () => {
 
     render(<ReviewPanel cvText="Alex Example CV" />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Check your connection');
+    expect(await screen.findByText(/You seem to be offline/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
   });
 
   it('cancels the request when it goes away', () => {

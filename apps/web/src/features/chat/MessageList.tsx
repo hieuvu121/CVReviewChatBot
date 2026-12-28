@@ -31,7 +31,7 @@ function Reply({ entry, onRetry }: { entry: AssistantEntry; onRetry: (id: string
         <p className="message__note">Reply cut off. Ask to continue.</p>
       )}
       {(entry.status === 'failed' || entry.status === 'interrupted') && entry.error && (
-        <ErrorAlert error={entry.error} onRetry={() => onRetry(entry.id)} />
+        <ErrorAlert error={entry.error} context="chat" onRetry={() => onRetry(entry.id)} />
       )}
     </li>
   );
