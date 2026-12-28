@@ -8,6 +8,7 @@ import { Composer } from './Composer';
 import type { ChatEntry } from './chat-entries';
 import { MessageList } from './MessageList';
 import { SuggestedQuestions } from './SuggestedQuestions';
+import { TopBar } from './TopBar';
 import { useAutoScroll } from './useAutoScroll';
 import { useChat } from './useChat';
 
@@ -54,21 +55,10 @@ export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
 
   return (
     <div className="chat-shell">
-      <header className="topbar">
-        <div className="topbar__inner">
-          <h1 className="topbar__title">CV Feedback</h1>
-          <button type="button" className="button button--ghost" onClick={onStartOver}>
-            Start over
-          </button>
-        </div>
-      </header>
+      <TopBar fileName={cv.fileName} onStartOver={onStartOver} />
       <main className="conversation" ref={conversationRef} onScroll={onScroll}>
         <div className="conversation__column">
           <CvSummary cv={cv} />
-          <p className="notice">
-            Your CV and this chat stay in this browser tab only. They are deleted when you close the
-            tab or press Start over.
-          </p>
           <ReviewPanel cvText={cv.cvText} onReady={setReview} />
           {review && chat.entries.length === 0 && (
             <SuggestedQuestions

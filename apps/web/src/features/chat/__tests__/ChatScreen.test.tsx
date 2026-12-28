@@ -81,14 +81,33 @@ describe('ChatScreen', () => {
     });
   });
 
-  it('starts over from the top bar', () => {
+  it('starts over from the top bar once the user confirms', () => {
     reviewSession.write(SAMPLE_REVIEW);
     const onStartOver = vi.fn();
     render(<ChatScreen cv={SAMPLE_CV} onStartOver={onStartOver} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByRole('dialog', { name: 'Start over?' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(onStartOver).not.toHaveBeenCalled();
 
-    expect(onStartOver).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete and start over' }));
+
+    expect(onStartOver).toHaveBeenCalledOnce();
+  });
+
+  it('keeps everything when Start over is cancelled, and gives the focus back', () => {
+    reviewSession.write(SAMPLE_REVIEW);
+    const onStartOver = vi.fn();
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={onStartOver} />);
+    const startOver = screen.getByRole('button', { name: 'Start over' });
+
+    fireEvent.click(startOver);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(startOver).toHaveFocus();
+    expect(onStartOver).not.toHaveBeenCalled();
   });
 
   it('Stop ends the reply, keeps its text and gives Send back', async () => {
