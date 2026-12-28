@@ -89,6 +89,7 @@ Stateless API; the browser keeps the session. Flows and sequence diagrams:
 - Chose a configurable chain (Gemini → Groq → OpenRouter) because Gemini has the largest free quota.
 - Chose SSE over `fetch` because it is one-way, works with POST and needs no library.
 - Chose to reject a malicious CV (`cv_unsafe`) because reviewing it wastes tokens and helps no one.
+- Chose to reject a document that is not a CV (`not_a_cv`) for the same reason, with its own message.
 - Chose an in-memory rate limit because it needs no database; it is approximate per instance.
 
 Trade-offs and rejected options: [docs/ARCHITECTURE.md → Decisions](docs/ARCHITECTURE.md#decisions).
@@ -103,7 +104,8 @@ per-IP rate limits protect the free quota. Numbers, flows and the error mapping:
 
 Layered: delimited data, repeated rules, a `cv_unsafe` verdict for malicious CVs, output
 validation, a canary, no tools, safe rendering. Live eval: 6/6 poisoned CVs → `cv_unsafe`,
-off-topic chat 5/5 refused on Gemini and Groq. Details: [docs/SECURITY.md](docs/SECURITY.md),
+4/4 documents that are not CVs → `not_a_cv` while real CVs are still reviewed, off-topic chat
+5/5 refused on Gemini and Groq. Details: [docs/SECURITY.md](docs/SECURITY.md),
 results: [docs/eval-results.md](docs/eval-results.md).
 
 ## Data and privacy
@@ -119,12 +121,12 @@ npm run lint && npm run format:check && npm run typecheck && npm test && npm run
 npm run eval:injection -w @cv-review/api   # manual, real AI, needs a running API
 ```
 
-| Type                                       | Count                      | Tool                        |
-| ------------------------------------------ | -------------------------- | --------------------------- |
-| Unit + integration (API, fake AI provider) | 409                        | Vitest + Supertest          |
-| Unit + component (web)                     | 121                        | Vitest + Testing Library    |
-| Schemas (shared)                           | 45                         | Vitest                      |
-| Live eval (manual)                         | 6 injection + 7 chat cases | `scripts/injection-eval.ts` |
+| Type                                       | Count                                        | Tool                        |
+| ------------------------------------------ | -------------------------------------------- | --------------------------- |
+| Unit + integration (API, fake AI provider) | 414                                          | Vitest + Supertest          |
+| Unit + component (web)                     | 139                                          | Vitest + Testing Library    |
+| Schemas (shared)                           | 45                                           | Vitest                      |
+| Live eval (manual)                         | 6 injection + 4 non-CV + 2 CV + 7 chat cases | `scripts/injection-eval.ts` |
 
 - CI (GitHub Actions, every push and PR): install, lint, format, typecheck, tests, build.
 - CD: Vercel Git integration; every PR gets previews, `main` deploys to production.
