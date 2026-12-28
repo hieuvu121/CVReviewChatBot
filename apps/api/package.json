@@ -10,7 +10,8 @@
     "dev": "nest start --watch --exec \"node --env-file-if-exists=../../.env\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "eval:injection": "node scripts/injection-eval.ts"
   },
   "dependencies": {
     "@cv-review/shared": "^0.0.0",
