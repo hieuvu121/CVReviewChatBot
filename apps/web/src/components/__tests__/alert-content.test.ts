@@ -25,6 +25,16 @@ describe('alertContent', () => {
     expect(alertContent(scanned, 'upload').hint).toMatch(/File → Download → PDF/);
   });
 
+  it('tells the user to upload their CV when the document is not a CV', () => {
+    const notCv: ApiError = { type: 'not_a_cv', message: 'Not a CV.', retryable: false };
+
+    expect(alertContent(notCv, 'review')).toMatchObject({
+      kind: 'error',
+      hint: 'Press Start over to upload your CV.',
+      canRetry: false,
+    });
+  });
+
   it('calls the network error offline, also after a reload copied it', () => {
     expect(alertContent({ ...NETWORK_ERROR }, 'chat')).toMatchObject({
       kind: 'offline',
