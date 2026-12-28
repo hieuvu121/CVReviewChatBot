@@ -14,9 +14,17 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const request = http.getRequest<Request>();
     const response = http.getResponse<Response>();
-    const { status, body } = toErrorResponse(exception);
+    const route = `${request.method} ${getRequestPath(request)}`;
+    const requestId = `requestId=${getRequestId(request)}`;
 
-    const summary = `${request.method} ${getRequestPath(request)} -> ${status} ${body.error.type} requestId=${getRequestId(request)}`;
+    if (response.destroyed || response.writableEnded) {
+      // The client left (closed the tab, pressed Stop): nobody to answer, and not a server fault.
+      this.logger.log(`${route} -> client left before the answer ${requestId}`);
+      return;
+    }
+
+    const { status, body } = toErrorResponse(exception);
+    const summary = `${route} -> ${status} ${body.error.type} ${requestId}`;
     if (status >= 500) {
       // Unexpected: log the stack so it can be fixed. Request bodies are never logged.
       this.logger.error(summary, exception instanceof Error ? exception.stack : String(exception));

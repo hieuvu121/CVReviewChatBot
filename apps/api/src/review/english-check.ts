@@ -20,7 +20,8 @@ const OTHER = new Set(
 const MIN_FUNCTION_WORDS = 5;
 
 /**
- * Whether text the AI wrote is English (F2-F5 design → 2, step 4). Two signals: many letters
+ * Whether text is English: the review the AI wrote (F2-F5 design → 2, step 4) and the uploaded
+ * CV, where it is only a warning (F1). Two signals: many letters
  * outside A–Z (Vietnamese, Cyrillic, CJK…), or more foreign function words than English ones.
  */
 export function looksEnglish(text: string): boolean {

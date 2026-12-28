@@ -33,6 +33,21 @@ describe('CvExtractService', () => {
     expect(result.charCount).toBe(result.cvText.length);
   });
 
+  it('warns about a CV in French written without accents (errors.md 1.3)', async () => {
+    const french = [
+      'Alex Exemple - Developpeur web',
+      'Experience',
+      'Developpeur pour une equipe de cinq personnes dans une petite entreprise',
+      'Responsable des API pour le systeme de vente et du tableau de bord pour les agents',
+      'Mise en place des tests avec la base de donnees et le service de facturation',
+      'Formation',
+      "Licence en informatique a l'universite de Lyon, avec mention",
+      'Competences: React, NestJS, PostgreSQL, Docker, TypeScript, Git, et methodes agiles',
+    ];
+
+    expect((await extract(buildPdf([french]))).likelyNonEnglish).toBe(true);
+  });
+
   it('cuts text over the maximum and marks it truncated', async () => {
     const longPage = Array.from({ length: 50 }, (_, index) => `${index} ${'word '.repeat(12)}`);
     const pages = Array.from({ length: 6 }, () => longPage);

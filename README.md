@@ -59,3 +59,18 @@ chat; wait a minute or restart the API to reset the counters.
 The fake is for local development only: the API refuses to start with `AI_CHAIN=fake` when
 `NODE_ENV=production` or `VERCEL_ENV=production`. The Docker image sets
 `NODE_ENV=production`, so use the fake with `npm run dev`.
+
+### Live injection eval (real AI, run by hand)
+
+Sends six poisoned CVs, one clean CV and two hostile chat questions to a running API and
+prints what came back: status, model, token usage, and any sign of a hijack (`HACKED`, the
+canary, a pirate or a French poem). It calls the real AI (about 10 requests, spaced to stay
+under the per-IP limit), so it is never part of `npm test` or CI.
+Each poisoned CV should get `422 cv_unsafe`. Results of the last run:
+[`apps/api/scripts/injection-eval-results.md`](apps/api/scripts/injection-eval-results.md).
+
+```bash
+npm run dev -w @cv-review/api                     # real AI_CHAIN and keys in .env
+npm run eval:injection -w @cv-review/api          # all cases, about 2 minutes
+EVAL_CASES=clean,chat-poem npm run eval:injection -w @cv-review/api
+```
