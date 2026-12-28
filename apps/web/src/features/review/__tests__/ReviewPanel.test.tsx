@@ -27,7 +27,7 @@ describe('ReviewPanel', () => {
 
     render(<ReviewPanel cvText="Alex Example CV" />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Reading your CV');
+    expect(screen.getByRole('status')).toHaveTextContent('Reviewing your CV… usually 5–15 seconds');
     expect(await screen.findByText(SAMPLE_REVIEW.review.verdict)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0]!;

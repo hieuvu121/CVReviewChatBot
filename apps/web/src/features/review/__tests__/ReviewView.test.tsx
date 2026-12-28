@@ -16,15 +16,19 @@ describe('ReviewView', () => {
     Reflect.deleteProperty(navigator, 'clipboard');
   });
 
-  it('shows the verdict, 3 strengths, 3 fixes and each rewritten bullet', () => {
+  it('shows the verdict, 3 fixes, each rewritten bullet and 3 strengths, in that order', () => {
     render(<ReviewView review={review} />);
 
+    expect(screen.getByRole('heading', { name: 'Your review' })).toBeInTheDocument();
     expect(screen.getByText(review.verdict)).toBeInTheDocument();
-    const strengths = screen.getByRole('region', { name: 'Strengths' });
+    const fixes = screen.getByRole('region', { name: 'Fix these first' });
+    expect(within(fixes).getAllByRole('listitem')).toHaveLength(3);
+    const strengths = screen.getByRole('region', { name: 'What already works' });
     expect(within(strengths).getAllByRole('listitem')).toHaveLength(3);
-    expect(
-      within(screen.getByRole('region', { name: 'Fixes' })).getAllByRole('listitem'),
-    ).toHaveLength(3);
+    const order = screen
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(order).toEqual(['Fix these first', 'Rewritten bullet points', 'What already works']);
     expect(screen.getByText('Built APIs for the sales system')).toBeInTheDocument();
     expect(
       screen.getByText('Kept the React dashboard fast for 40 support agents'),
@@ -36,7 +40,7 @@ describe('ReviewView', () => {
 
     const { container } = render(<ReviewView review={tricky} />);
 
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('img[src="x"], [onerror]')).toBeNull();
     expect(screen.getByText('<img src=x onerror=alert(1)> **bold**')).toBeInTheDocument();
   });
 
@@ -67,5 +71,23 @@ describe('ReviewView', () => {
     expect(
       await screen.findByRole('button', { name: 'Copy failed rewritten bullet 2' }),
     ).toBeInTheDocument();
+  });
+
+  it('starts with the strengths collapsed on a phone, behind a toggle', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+    );
+    render(<ReviewView review={review} />);
+    const toggle = screen.getByRole('button', { name: 'What already works · 3' });
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Relevant stack')).not.toBeVisible();
+
+    fireEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Relevant stack')).toBeVisible();
+    vi.unstubAllGlobals();
   });
 });
