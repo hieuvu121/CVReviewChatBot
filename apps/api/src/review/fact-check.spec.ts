@@ -34,6 +34,10 @@ describe('inventedTerms', () => {
         CV,
       ),
     ).toEqual([]);
+    // Seen live with Gemini and Groq (step 8.2): a style of API and a practice, not tools.
+    expect(
+      inventedTerms('Designed RESTful APIs and a CI/CD pipeline for the sales system', CV),
+    ).toEqual([]);
   });
 
   it('does not count the capital that starts a sentence', () => {

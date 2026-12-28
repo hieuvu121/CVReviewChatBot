@@ -9,6 +9,8 @@ const GENERIC_TERMS = new Set([
   'api',
   'apis',
   'rest',
+  'restful',
+  'ci/cd',
   'ui',
   'ux',
   'kpi',
