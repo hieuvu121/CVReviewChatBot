@@ -15,7 +15,9 @@ services:
       - '3000:3000'
 
   web:
+    # Built by the api service above; never look for it on Docker Hub.
     image: cv-review-chatbot:local
+    pull_policy: never
     command:
       [
         'npm',
