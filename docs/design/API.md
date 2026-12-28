@@ -238,7 +238,11 @@ Every error — a JSON error response or an `error` event in a stream — has th
   chat: `question` ≤ 500 characters, each `history` message ≤ 2,000
   characters, `history` ≤ 10 messages. The server may send the AI fewer history messages
   (6,000-token input budget, oldest dropped first).
-- Every response carries an `X-Request-Id` header; logs contain metadata plus this id,
-  never CV or chat content.
+- JSON body limit: the largest valid chat request in the worst case (every character
+  escaped to 6 bytes) plus 16 KB, derived from `LIMITS` (`apps/api/src/common/http/body-limit.ts`);
+  Express's 100 kB default would refuse a valid chat request. Larger → `invalid_input` 400.
+- Every response carries an `X-Request-Id` header: a safe incoming id is reused, anything
+  else is replaced by a new UUID (`request-id.middleware.ts`). Logs contain metadata plus
+  this id, never CV or chat content.
 - No `/v1` prefix: frontend and backend ship together from one repo.
 - All user-facing text (messages, review, chat) is in English.
