@@ -40,7 +40,7 @@ export function CopyButton({ text, what }: CopyButtonProps) {
   return (
     <button
       type="button"
-      className="button button--quiet copy-button"
+      className="button button--ghost copy-button"
       aria-label={`${LABELS[state]} ${what}`}
       onClick={copy}
     >

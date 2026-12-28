@@ -1,43 +1,53 @@
 /*
- * Visual system: an editor's desk. Warm paper, ink-dark text, one red-pen accent used
- * for what needs the eye (the main action, a fix, an error). Serif headings, sans body.
- * Contrast: every text colour below is at least 4.5:1 on --paper and --card.
+ * Visual system (docs/design/features/F7-ui-redesign.md → 1, Figma "CV Feedback – UI (Teal)"):
+ * white and cool greys, one teal accent for the main action, links and progress; red only for
+ * final errors. Token names match the Figma variables. Every text pair is at least 4.5:1;
+ * control borders and the focus ring at least 3:1; --color-border is decorative only.
  */
 :root {
-  --paper: #f6f1e7;
-  --card: #fffdf8;
-  --ink: #1f1b16;
-  --ink-soft: #5a5146;
-  --rule: #d9cfbf;
-  --pen: #a8261b;
-  --pen-dark: #7f1c14;
-  --pen-wash: #f7e3dc;
-  --ok: #2f6b3a;
-  --ok-wash: #e3efe2;
-  --focus: #1d4ed8;
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f8faf9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f4;
+  --color-border: #e2e8e6;
+  --color-border-strong: #6b7c78;
+  --color-text: #0f1f1c;
+  --color-text-secondary: #4b5e5a;
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-accent-tint: #e6f4f1;
+  --color-on-accent: #ffffff;
+  --color-focus: #2563eb;
+  --color-danger: #b42318;
+  --color-danger-bg: #fef3f2;
 
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Type scale (1.2) */
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.2rem;
-  --text-xl: 1.44rem;
-  --text-2xl: clamp(1.7rem, 1.2rem + 2.4vw, 2.5rem);
+  /* Type sizes; line height 1.6 unless a style says otherwise */
+  --text-display: 1.75rem;
+  --text-title: 1.25rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.8125rem;
+  --leading: 1.6;
 
-  /* Spacing scale (4 px steps) */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
+  /* Spacing: 4 px only for icon gaps, then an 8 px grid */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
 
-  --radius: 6px;
-  --touch: 44px;
-  --shadow: 0 1px 0 var(--rule), 0 8px 24px -16px rgb(31 27 22 / 35%);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-full: 999px;
+  --touch-target: 44px;
+  --shadow-raised: 0 2px 4px rgb(15 31 28 / 10%);
+  --shadow-dialog: 0 8px 12px rgb(15 31 28 / 14%);
+
+  --duration-hover: 120ms;
 }
 
 *,
@@ -53,22 +63,18 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: var(--font-body);
-  font-size: var(--text-md);
-  line-height: 1.55;
-  color: var(--ink);
-  background:
-    radial-gradient(1200px 600px at 85% -10%, rgb(168 38 27 / 6%), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgb(90 81 70 / 8%), transparent 60%), var(--paper);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading);
+  color: var(--color-text);
+  background: var(--color-bg);
   overflow-wrap: anywhere;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
   font-weight: 600;
-  line-height: 1.2;
   margin: 0;
 }
 
@@ -76,8 +82,13 @@ p {
   margin: 0;
 }
 
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -93,112 +104,101 @@ p {
   border: 0;
 }
 
-/* Layout */
-.page {
-  width: min(100%, 46rem);
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4) var(--space-7);
-  display: grid;
-  gap: var(--space-5);
-}
-
-.masthead {
-  display: grid;
-  gap: var(--space-2);
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: var(--space-4);
-}
-
-.masthead__kicker {
-  font-size: var(--text-sm);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--pen);
-  font-weight: 600;
-}
-
-.masthead h1 {
-  font-size: var(--text-2xl);
-}
-
-.masthead__lede {
-  color: var(--ink-soft);
-  font-size: var(--text-lg);
-  max-width: 34rem;
+/* Icons are decorative <img>s; the text beside them says the same. */
+.icon {
+  display: block;
+  flex: none;
 }
 
 .card {
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
 }
 
 .notice {
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-  border-left: 3px solid var(--rule);
-  padding-left: var(--space-3);
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
 }
 
-/* Buttons */
+/* Buttons: Primary (the one main action), Secondary (Try again, Cancel), Ghost (quiet actions) */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--touch);
-  min-width: var(--touch);
-  padding: var(--space-2) var(--space-5);
-  border: 2px solid var(--pen);
-  border-radius: var(--radius);
-  background: var(--pen);
-  color: #fff;
+  gap: var(--space-sm);
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
+  transition:
+    background-color var(--duration-hover) ease,
+    border-color var(--duration-hover) ease;
 }
 
 .button:hover {
-  background: var(--pen-dark);
-  border-color: var(--pen-dark);
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
 }
 
-.button:disabled {
-  opacity: 0.55;
+.button--secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.button--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text);
+}
+
+.button--secondary:hover,
+.button--ghost:hover {
+  background: var(--color-surface-muted);
+  border-color: var(--color-border);
+}
+
+.button:disabled,
+.button:disabled:hover {
+  background: var(--color-surface-muted);
+  border-color: var(--color-surface-muted);
+  color: var(--color-text-secondary);
   cursor: not-allowed;
 }
 
-.button--quiet {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.button--quiet:hover {
-  background: var(--ink);
-  color: var(--card);
-  border-color: var(--ink);
-}
-
-/* Alerts, shown in context */
+/* Alerts, shown in context: final errors are red, everything else neutral */
 .alert {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-sm);
   justify-items: start;
-  padding: var(--space-4);
-  border-radius: var(--radius);
-  border: 1px solid var(--pen);
-  background: var(--pen-wash);
-  color: var(--pen-dark);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 
 .alert--info {
-  border-color: var(--rule);
-  background: var(--card);
-  color: var(--ink);
+  border-color: transparent;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+/* New content: fade in and slide up 8 px, once */
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -206,13 +206,43 @@ p {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
 
+/* Upload page layout (restyled in F7 step 3) */
+.page {
+  width: min(100%, 40rem);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-md) var(--space-2xl);
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.masthead {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.masthead__kicker {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.masthead h1 {
+  font-size: var(--text-display);
+  line-height: 1.3;
+}
+
+.masthead__lede {
+  color: var(--color-text-secondary);
+}
+
 .page__main {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-md);
   justify-items: stretch;
 }
 
@@ -222,10 +252,10 @@ p {
 
 .cv-summary {
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
 }
 
 .cv-summary__meta {
-  color: var(--ink-soft);
+  color: var(--color-text-secondary);
 }

@@ -16,7 +16,7 @@ export function ErrorAlert({ error, onRetry }: ErrorAlertProps) {
       <p>{error.message}</p>
       {hint && <p>{hint}</p>}
       {error.retryable && onRetry && (
-        <button type="button" className="button button--quiet" onClick={onRetry}>
+        <button type="button" className="button button--secondary" onClick={onRetry}>
           Try again
         </button>
       )}
