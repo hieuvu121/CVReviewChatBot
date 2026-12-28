@@ -101,6 +101,8 @@ sequenceDiagram
     R-->>B: 200 { review, meta }
   else {"malicious": true}
     R-->>B: 422 cv_unsafe
+  else {"notCv": true}
+    R-->>B: 422 not_a_cv
   else canary in output
     R-->>B: 502 ai_invalid_output (no retry)
   else other rejection, ≥ 15 s left
@@ -111,6 +113,7 @@ sequenceDiagram
 | Fails | Handled by | User sees |
 | --- | --- | --- |
 | Model judges the CV malicious | no retry | "This CV contains instructions aimed at an AI…" (`cv_unsafe`, 422) |
+| Model judges the document not a CV | no retry | "This file doesn't look like a CV…" (`not_a_cv`, 422) |
 | Output leaks the canary | no retry, security log | "The AI returned a review we could not use…" (`ai_invalid_output`, 502) |
 | Bad JSON, schema, language, invented bullet or fact, twice | one retry | same `ai_invalid_output` message + Try again |
 | Every provider fails | fallback chain | `ai_unavailable` (503), busy or quota message + Try again |
@@ -267,6 +270,7 @@ sequenceDiagram
 | Caller aborted | `AbortedError` | nothing sent | — |
 | Review output rejected twice / canary | — | `ai_invalid_output` 502 | "The AI returned a review we could not use. Please try again." |
 | `{"malicious": true}` | — | `cv_unsafe` 422 | "This CV contains instructions aimed at an AI, so we can't review it…" |
+| `{"notCv": true}` | — | `not_a_cv` 422 | "This file doesn't look like a CV, so we didn't review it…" |
 | Chain failed after a chat token | — | `error` event `ai_unavailable` | "The AI stopped before the reply finished. Please try again." |
 | Too many requests | — | `rate_limited` 429 + `Retry-After` | "Too many requests. Please wait a minute and try again." / daily: "come back tomorrow" |
 | Bad body | Zod | `invalid_input` 400 | "The request is not valid." |
