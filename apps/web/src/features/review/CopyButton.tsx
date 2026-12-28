@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+import checkIcon from '../../assets/icons/check.svg';
+import copyIcon from '../../assets/icons/copy.svg';
+
 type CopyState = 'idle' | 'copied' | 'failed';
 
 const RESET_AFTER_MS = 2_000;
@@ -44,6 +47,13 @@ export function CopyButton({ text, what }: CopyButtonProps) {
       aria-label={`${LABELS[state]} ${what}`}
       onClick={copy}
     >
+      <img
+        className="icon"
+        src={state === 'copied' ? checkIcon : copyIcon}
+        width={20}
+        height={20}
+        alt=""
+      />
       <span aria-live="polite">{LABELS[state]}</span>
     </button>
   );
