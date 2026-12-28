@@ -1,6 +1,8 @@
 import type { CvExtractResponse, Review } from '@cv-review/shared';
 import { useState } from 'react';
 
+import arrowDownIcon from '../../assets/icons/arrow-down.svg';
+import { alertContent } from '../../components/alert-content';
 import { ReviewPanel } from '../review/ReviewPanel';
 import { CvSummary } from '../upload/CvSummary';
 import './Chat.css';
@@ -17,12 +19,19 @@ function announcement(entries: ChatEntry[]): string {
   const last = entries.at(-1);
   if (last?.role !== 'assistant') return '';
   const messages: Partial<Record<typeof last.status, string>> = {
-    streaming: 'The editor is replying.',
-    complete: 'Reply finished.',
-    truncated: 'Reply cut off.',
-    stopped: 'Reply stopped.',
+    streaming: 'Waiting for reply',
+    complete: 'Reply finished',
+    truncated: 'Reply cut off',
+    stopped: 'Reply stopped',
   };
   return messages[last.status] ?? '';
+}
+
+/** The last reply failed on the daily limit: no point asking again today (F7 6). */
+function reachedDailyLimit(entries: ChatEntry[]): boolean {
+  const last = entries.at(-1);
+  if (last?.role !== 'assistant' || !last.error) return false;
+  return alertContent(last.error, 'chat').kind === 'daily-limit';
 }
 
 interface ChatScreenProps {
@@ -37,6 +46,7 @@ interface ChatScreenProps {
 export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
   const [review, setReview] = useState<Review | undefined>(undefined);
   const chat = useChat({ cvText: cv.cvText, review });
+  const dailyLimit = reachedDailyLimit(chat.entries);
   const {
     ref: conversationRef,
     following,
@@ -72,12 +82,14 @@ export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
       </main>
       <div className="composer-bar">
         {chat.isStreaming && !following && (
-          <button type="button" className="button latest" onClick={scrollToLatest}>
-            <span aria-hidden="true">↓</span> Latest
+          <button type="button" className="latest" onClick={scrollToLatest}>
+            <img className="icon" src={arrowDownIcon} width={20} height={20} alt="" />
+            Latest
           </button>
         )}
         <Composer
-          enabled={review !== undefined}
+          enabled={review !== undefined && !dailyLimit}
+          closedReason={dailyLimit ? 'You can ask again tomorrow' : undefined}
           busy={chat.isStreaming}
           onSend={send}
           onStop={chat.stop}

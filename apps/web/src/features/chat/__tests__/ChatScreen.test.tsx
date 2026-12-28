@@ -118,15 +118,15 @@ describe('ChatScreen', () => {
     render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
 
     ask('Rewrite my summary');
-    const stop = await screen.findByRole('button', { name: 'Stop' });
+    const stop = await screen.findByRole('button', { name: 'Stop reply' });
     expect(await screen.findByText('A first part that keeps coming')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('The editor is replying.');
+    expect(screen.getByRole('status')).toHaveTextContent('Waiting for reply');
     fireEvent.click(stop);
 
     expect(screen.getByText('Stopped')).toBeInTheDocument();
     expect(screen.getByText('A first part that keeps coming')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Reply stopped.');
+    expect(screen.getByRole('button', { name: 'Send question' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Reply stopped');
   });
 
   it('shows an error in the chat, and Try again asks the same question again', async () => {
@@ -151,6 +151,28 @@ describe('ChatScreen', () => {
     expect(screen.getAllByText('Rewrite my summary')).toHaveLength(1);
     const retried = JSON.parse(fetchMock.mock.calls[1]![1]!.body as string) as { question: string };
     expect(retried.question).toBe('Rewrite my summary');
+  });
+
+  it('closes the composer until tomorrow once the daily limit is reached', async () => {
+    reviewSession.write(SAMPLE_REVIEW);
+    const daily = {
+      type: 'rate_limited',
+      message: "You've reached today's limit.",
+      retryable: true,
+      retryAfter: 36_000,
+    };
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: daily }), { status: 429 }),
+    );
+    render(<ChatScreen cv={SAMPLE_CV} onStartOver={() => undefined} />);
+
+    ask('Rewrite my summary');
+
+    expect(await screen.findByText("You've reached today's limit.")).toBeInTheDocument();
+    const field = screen.getByLabelText('Ask about your CV');
+    expect(field).toBeDisabled();
+    expect(field).toHaveAttribute('placeholder', 'You can ask again tomorrow');
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   });
 
   it("offers the review's suggested questions as chips, sends one, then hides them", async () => {

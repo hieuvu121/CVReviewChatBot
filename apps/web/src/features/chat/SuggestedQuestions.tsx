@@ -17,7 +17,7 @@ export function SuggestedQuestions({ questions, disabled, onAsk }: SuggestedQues
   return (
     <section className="suggestions" aria-labelledby="suggestions-title">
       <h2 id="suggestions-title" className="suggestions__title">
-        Ask a follow-up question
+        Ask a follow-up
       </h2>
       <ul className="suggestions__list">
         {shown.map((question) => (

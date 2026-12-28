@@ -16,7 +16,7 @@ function setup(props: { enabled?: boolean; busy?: boolean } = {}) {
   );
   const field = screen.getByLabelText('Ask about your CV');
   const type = (value: string) => fireEvent.change(field, { target: { value } });
-  const sendButton = screen.queryByRole('button', { name: 'Send' });
+  const sendButton = screen.queryByRole('button', { name: 'Send question' });
   return { onSend, onStop, field, type, sendButton };
 }
 
@@ -74,14 +74,14 @@ describe('Composer', () => {
     const { onSend, field, type, sendButton } = setup();
 
     type('x'.repeat(399));
-    expect(screen.queryByText(/characters/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\/ 500/)).not.toBeInTheDocument();
 
     type('x'.repeat(400));
-    expect(screen.getByText('400 / 500 characters')).toBeInTheDocument();
+    expect(screen.getByText(/^400 \/ 500/)).toHaveTextContent('400 / 500 characters');
     expect(sendButton).toBeEnabled();
 
     type('x'.repeat(501));
-    expect(screen.getByText(/501 \/ 500 characters — please shorten/)).toBeInTheDocument();
+    expect(field).toHaveAccessibleDescription('501 / 500 characters — shorten your question');
     expect(sendButton).toBeDisabled();
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(onSend).not.toHaveBeenCalled();
@@ -91,7 +91,7 @@ describe('Composer', () => {
     const { field, sendButton } = setup({ enabled: false });
 
     expect(field).toBeDisabled();
-    expect(field).toHaveAttribute('placeholder', 'The chat opens when the review is ready.');
+    expect(field).toHaveAttribute('placeholder', 'The chat opens when your review is ready');
     expect(sendButton).toBeDisabled();
   });
 
@@ -109,7 +109,7 @@ describe('Composer', () => {
     const { onStop, sendButton } = setup({ busy: true });
 
     expect(sendButton).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop reply' }));
 
     expect(onStop).toHaveBeenCalledTimes(1);
   });

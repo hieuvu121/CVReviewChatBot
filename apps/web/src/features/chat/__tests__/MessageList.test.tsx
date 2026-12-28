@@ -16,8 +16,8 @@ const reply = (fields: Partial<AssistantEntry>): AssistantEntry => ({
 
 function show(entry: AssistantEntry) {
   const onRetry = vi.fn();
-  render(<MessageList entries={[question, entry]} onRetry={onRetry} />);
-  return onRetry;
+  const { container } = render(<MessageList entries={[question, entry]} onRetry={onRetry} />);
+  return { onRetry, dots: () => container.querySelector('.typing-dots') };
 }
 
 describe('MessageList', () => {
@@ -27,18 +27,19 @@ describe('MessageList', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('shows the question and a typing indicator before the first token', () => {
-    show(reply({ status: 'streaming' }));
+  it('shows the question and typing dots before the first token', () => {
+    const { dots } = show(reply({ status: 'streaming' }));
 
     expect(screen.getByText('How do I start?')).toBeInTheDocument();
-    expect(screen.getByText('The editor is replying')).toBeInTheDocument();
+    expect(dots()).toBeInTheDocument();
   });
 
-  it('replaces the typing indicator with the text as it arrives', () => {
-    show(reply({ status: 'streaming', content: 'Start with' }));
+  it('replaces the typing dots with the text as it arrives, read as from the AI', () => {
+    const { dots } = show(reply({ status: 'streaming', content: 'Start with' }));
 
     expect(screen.getByText('Start with')).toBeInTheDocument();
-    expect(screen.queryByText('The editor is replying')).not.toBeInTheDocument();
+    expect(dots()).toBeNull();
+    expect(screen.getAllByRole('listitem')[1]).toHaveTextContent(/^AI: Start with/);
   });
 
   it('marks a stopped reply and keeps its text', () => {
@@ -51,11 +52,11 @@ describe('MessageList', () => {
   it('marks a cut-off reply', () => {
     show(reply({ status: 'truncated', content: 'Long' }));
 
-    expect(screen.getByText('Reply cut off. Ask to continue.')).toBeInTheDocument();
+    expect(screen.getByText('Reply cut off — ask to continue')).toBeInTheDocument();
   });
 
   it('shows the error in the chat with Try again for a failed reply', () => {
-    const onRetry = show(reply({ status: 'failed', error: BUSY }));
+    const { onRetry } = show(reply({ status: 'failed', error: BUSY }));
 
     expect(screen.getByText('The AI is busy.')).toBeInTheDocument();
     expect(screen.getByText('Try again asks the same question again.')).toBeInTheDocument();
@@ -69,5 +70,14 @@ describe('MessageList', () => {
 
     expect(screen.getByText('Half an answer')).toBeInTheDocument();
     expect(screen.getByText('The AI is busy.')).toBeInTheDocument();
+  });
+
+  it('says a reply was cut short by a reload when it has no error of its own', () => {
+    const { onRetry } = show(reply({ status: 'interrupted', content: 'Half' }));
+
+    expect(screen.getByText(/cut short when the page reloaded/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(onRetry).toHaveBeenCalledWith('a');
   });
 });
