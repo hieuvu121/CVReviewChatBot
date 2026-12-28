@@ -65,9 +65,18 @@
   }
 }
 
-/* Start over confirmation: a native modal dialog */
+/* Start over confirmation: a native modal dialog. It is placed here, not by the browser's own
+   dialog styles, which stretch it to the full screen height in some browsers. Only its top and
+   left edges are set, so its height is always the height of its content. */
 .dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
   width: min(calc(100% - 2 * var(--space-md)), 27.5rem);
+  height: auto;
+  max-height: calc(100dvh - 2 * var(--space-md));
+  margin: 0;
+  overflow-y: auto;
   padding: var(--space-lg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -78,6 +87,7 @@
 
 .dialog[open] {
   display: grid;
+  align-content: start;
   gap: var(--space-md);
   animation: enter 180ms ease-out;
 }
