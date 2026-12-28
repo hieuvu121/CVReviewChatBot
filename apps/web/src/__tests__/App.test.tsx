@@ -46,11 +46,14 @@ describe('App', () => {
     cvSession.write({ ...SAMPLE_CV, truncated: true, likelyNonEnglish: true });
     render(<App />);
 
-    expect(screen.getByText('alex-cv.pdf')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Your CV' })).toHaveTextContent(
+      'alex-cv.pdf · 2 pages · 240 KB',
+    );
     expect(screen.getByText(/only its first part will be reviewed/)).toBeInTheDocument();
     expect(screen.getByText(/designed for English CVs/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete and start over' }));
 
     expect(
       screen.getByRole('heading', { name: 'Get clear feedback on your CV' }),
@@ -70,6 +73,7 @@ describe('App', () => {
     expect(screen.getByText(/this chat stay in this browser tab only/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete and start over' }));
 
     const ours = Object.keys(sessionStorage).filter((key) => key.startsWith('cv-review:'));
     expect(ours).toEqual([]);

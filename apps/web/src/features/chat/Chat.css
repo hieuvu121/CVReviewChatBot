@@ -9,31 +9,123 @@
   overflow: hidden;
 }
 
+/* Top bar (F7 5): 56 px; the file name and privacy promise only where they fit */
 .topbar {
-  border-bottom: 2px solid var(--color-text);
-  background: var(--color-bg);
-  padding: var(--space-sm) var(--space-md);
-}
-
-.topbar__inner,
-.conversation__column,
-.composer {
-  width: min(100%, 46rem);
-  margin: 0 auto;
-}
-
-.topbar__inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
+  gap: var(--space-md);
+  min-height: 56px;
+  padding: 0 var(--space-sm) 0 var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .topbar__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar__heading {
+  font-size: var(--text-body);
+}
+
+.topbar__file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-small);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-text-secondary);
+}
+
+.topbar__privacy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.topbar__file,
+.topbar__privacy {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .topbar {
+    padding: 0 var(--space-lg);
+  }
+
+  .topbar__file,
+  .topbar__privacy {
+    display: flex;
+  }
+}
+
+/* Start over confirmation: a native modal dialog */
+.dialog {
+  width: min(calc(100% - 2 * var(--space-md)), 27.5rem);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-dialog);
+}
+
+.dialog[open] {
+  display: grid;
+  gap: var(--space-md);
+  animation: enter 180ms ease-out;
+}
+
+.dialog::backdrop {
+  background: rgb(15 31 28 / 40%);
+}
+
+.dialog__title {
+  font-size: var(--text-title);
+  line-height: 1.4;
+}
+
+.dialog__text {
+  color: var(--color-text-secondary);
+}
+
+/* A phone stacks the buttons, the main action first; a wider screen puts it on the right. */
+.dialog__actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 30rem) {
+  .dialog__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+/* The CV being reviewed */
+.cv-summary {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.cv-summary__file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.cv-summary + .notice,
+.cv-summary .alert {
+  margin-top: var(--space-sm);
 }
 
 .conversation {
@@ -43,9 +135,12 @@
   overscroll-behavior: contain;
 }
 
+/* Chat column: max 720 px of content, centred, 16 px gutters on a phone */
 .conversation__column {
+  width: min(100%, calc(45rem + 2 * var(--space-md)));
+  margin: 0 auto;
   display: grid;
-  gap: var(--space-md);
+  gap: var(--space-lg);
   padding: var(--space-lg) var(--space-md) var(--space-xl);
 }
 
@@ -231,6 +326,8 @@
 }
 
 .composer {
+  width: min(100%, 45rem);
+  margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-sm);

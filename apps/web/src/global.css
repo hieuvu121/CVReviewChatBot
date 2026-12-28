@@ -287,13 +287,3 @@ pre {
     translate: 0 -3px;
   }
 }
-
-.cv-summary {
-  display: grid;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
-}
-
-.cv-summary__meta {
-  color: var(--color-text-secondary);
-}
