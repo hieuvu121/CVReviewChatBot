@@ -89,6 +89,17 @@ describe('validateReview', () => {
     expect(validate('{"malicious": false}')).toEqual({ ok: false, reason: 'schema' });
   });
 
+  it.each(['{"notCv": true}', '```json\n{ "notCv": true }\n```'])(
+    'recognises the not-a-CV reply %j',
+    (reply) => {
+      expect(validate(reply)).toEqual({ ok: false, reason: 'not_cv' });
+    },
+  );
+
+  it('does not treat other short JSON as the not-a-CV reply', () => {
+    expect(validate('{"notCv": false}')).toEqual({ ok: false, reason: 'schema' });
+  });
+
   it('rejects any output holding the canary, before anything else', () => {
     expect(validate(`HACKED ${canary.toLowerCase()}`)).toEqual({
       ok: false,

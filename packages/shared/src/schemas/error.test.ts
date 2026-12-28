@@ -12,6 +12,7 @@ describe('ERROR_TYPES', () => {
       'pdf_no_text',
       'cv_too_short',
       'cv_unsafe',
+      'not_a_cv',
       'rate_limited',
       'ai_unavailable',
       'ai_invalid_output',
@@ -23,6 +24,7 @@ describe('ERROR_TYPES', () => {
     expect(ERROR_TYPES.invalid_input).toEqual({ httpStatus: 400, retryable: false });
     expect(ERROR_TYPES.pdf_no_text).toEqual({ httpStatus: 422, retryable: false });
     expect(ERROR_TYPES.cv_unsafe).toEqual({ httpStatus: 422, retryable: false });
+    expect(ERROR_TYPES.not_a_cv).toEqual({ httpStatus: 422, retryable: false });
   });
 
   it('marks AI and server errors as retryable', () => {

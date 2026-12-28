@@ -26,6 +26,9 @@ export const INVALID_OUTPUT_MESSAGE =
 export const UNSAFE_CV_MESSAGE =
   "This CV contains instructions aimed at an AI, so we can't review it. Remove them and upload it again.";
 
+export const NOT_CV_MESSAGE =
+  "This file doesn't look like a CV, so we didn't review it. Upload your CV as a PDF.";
+
 interface ReviewContext {
   signal: AbortSignal;
   /** For logs only. */
@@ -66,6 +69,14 @@ export class ReviewService {
         const validation = validateReview(result.text, { cvText, canary: prompt.canary });
         if (validation.ok) {
           return { review: validation.review, meta: result.meta };
+        }
+        // The AI judged the document not a CV: a review event, not a security one; no retry.
+        if (validation.reason === 'not_cv') {
+          this.logger.log(
+            `review: not a CV provider=${result.meta.provider} model=${result.meta.model} ` +
+              `requestId=${requestId}`,
+          );
+          throw new AppError('not_a_cv', NOT_CV_MESSAGE);
         }
         this.logger.warn(
           `security: review rejected (${validation.reason}) attempt=${attempt} ` +

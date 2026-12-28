@@ -25,6 +25,7 @@ export const COUNTDOWN_MAX_SECONDS = 120;
 /** What the user can do about a final error, beyond the server's message. */
 const HINTS_BY_TYPE: Partial<Record<ErrorType, string>> = {
   cv_unsafe: 'Press Start over to upload a new PDF.',
+  not_a_cv: 'Press Start over to upload your CV.',
   pdf_no_text: 'In Word or Google Docs, use File → Download → PDF, then upload that file.',
 };
 
