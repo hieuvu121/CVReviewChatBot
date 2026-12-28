@@ -76,7 +76,7 @@ export function Composer({ enabled, busy, onSend, onStop }: ComposerProps) {
         onKeyDown={handleKeyDown}
       />
       {busy ? (
-        <button type="button" className="button button--quiet" onClick={onStop}>
+        <button type="button" className="button button--secondary" onClick={onStop}>
           Stop
         </button>
       ) : (

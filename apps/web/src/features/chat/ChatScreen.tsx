@@ -57,7 +57,7 @@ export function ChatScreen({ cv, onStartOver }: ChatScreenProps) {
       <header className="topbar">
         <div className="topbar__inner">
           <h1 className="topbar__title">CV Feedback</h1>
-          <button type="button" className="button button--quiet" onClick={onStartOver}>
+          <button type="button" className="button button--ghost" onClick={onStartOver}>
             Start over
           </button>
         </div>
