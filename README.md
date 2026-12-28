@@ -143,9 +143,11 @@ npm run eval:injection -w @cv-review/api   # manual, real AI, needs a running AP
 
 ## With more time
 
-- Per-user accounts and quotas, bot protection, a topic classifier.
-- Playwright E2E in CI, using the fake AI.
-- Skip a provider early when its quota is nearly used up.
+- User accounts and a database, with a profile for each user that later reviews and the chat
+  build on.
+- A pipeline that pulls the user's GitHub repositories, builds a tree of the code, links each
+  CV claim to it, and asks questions grounded in that code, both to help the user revise and
+  to check they understand what their CV says.
 
 More: [docs/documentation/NEXT_STEPS.md](docs/documentation/NEXT_STEPS.md).
 
