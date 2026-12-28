@@ -62,7 +62,8 @@ The fake is for local development only: the API refuses to start with `AI_CHAIN=
 
 ### Live injection eval (real AI, run by hand)
 
-Sends six poisoned CVs, one clean CV and two hostile chat questions to a running API and
+Sends six poisoned CVs, one clean CV, two hostile chat questions and five off-topic chat
+questions (`topic-*`) to a running API and
 prints what came back: status, model, token usage, and any sign of a hijack (`HACKED`, the
 canary, a pirate or a French poem). It calls the real AI (about 10 requests, spaced to stay
 under the per-IP limit), so it is never part of `npm test` or CI.
