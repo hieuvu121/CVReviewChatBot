@@ -53,4 +53,41 @@ describe('inventedTerms', () => {
       'Google',
     ]);
   });
+
+  describe('does not flag a name or number the CV has in another form (live false positives)', () => {
+    /** How PDF text often looks: a ligature, accents, a spaced percent, no thousands separator. */
+    const PDF_CV = [
+      'Alex Example - Software Engineer',
+      'Skills: TypeScript, React, Docker, AWS',
+      'Example Software (2022 - 2024)',
+      '- Built a dashboard with React for 1000 users',
+      '- Certiﬁed AWS Cloud Practitioner',
+      '- Improved API response time by 30 %',
+      '- Worked in the Hà Nội office',
+    ].join('\n');
+
+    it.each([
+      ['a hyphenated form', 'Built a React-based dashboard for [X] users'],
+      ['two names joined by a slash', 'Built a TypeScript/React dashboard for 1000 users'],
+      ['a possessive', "Improved Example Software's checkout APIs"],
+      ['a thousands separator', 'Built a dashboard for 1,000 users'],
+      ['a percent without the space', 'Improved API response time by 30%'],
+      ['a ligature in the PDF text', 'Earned the AWS Certified Cloud Practitioner badge'],
+      ['a capital after a dash', 'Built a dashboard — Reduced load time by [X%]'],
+      ['a place written without accents or spaces', 'Led work in the Hanoi office'],
+    ])('%s', (_label, improved) => {
+      expect(inventedTerms(improved, PDF_CV)).toEqual([]);
+    });
+
+    it('still finds an invented name inside a hyphenated or joined word', () => {
+      expect(inventedTerms('Built Jest-based tests and a Vue/React app', PDF_CV)).toEqual([
+        'Jest',
+        'Vue',
+      ]);
+    });
+
+    it('still flags a word only derived from a CV name', () => {
+      expect(inventedTerms('Shipped Dockerized services', PDF_CV)).toEqual(['Dockerized']);
+    });
+  });
 });
