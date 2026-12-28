@@ -218,6 +218,7 @@ Every error — a JSON error response or an `error` event in a stream — has th
 | `pdf_no_text` | 422 | false | Scanned PDF with no text layer |
 | `cv_too_short` | 422 | false | Too little text to be a CV |
 | `cv_unsafe` | 422 | false | The AI found instructions aimed at it in the CV and did not review it (added 2026-12-27) |
+| `not_a_cv` | 422 | false | The AI judged the document not a CV and did not review it (added 2026-12-28) |
 | `rate_limited` | 429 | true | This app's own per-IP limit: review + chat together 5/minute and 40/day, upload 10/minute; with `retryAfter` and `Retry-After` (`apps/api/src/rate-limit`) |
 | `ai_unavailable` | 503 | true | Every provider failed; `reason`: `quota_exhausted` / `temporarily_unavailable` |
 | `ai_invalid_output` | 502 | true | AI output failed the schema or a safety check (e.g. system-prompt leak) after retry |
